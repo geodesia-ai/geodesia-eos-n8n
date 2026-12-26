@@ -74,7 +74,7 @@ test('on: accepted, and what is sent', async () => {
 	assert.equal(auth, 'Bearer ' + KEY);
 	assert.equal(body.as_of, '2026-01-02');
 	assert.deepEqual(body.knowledge, { application: 'test', mode: 'private_stateful' });
-	assert.deepEqual(body.reading, { named_source: 'graph' });
+	assert.deepEqual(body.reading, { named_source: 'graph', question_scope: 'on' });
 	assert.deepEqual(body.documents, [{ text: T, title: 'Leaflet', source: { id: 'leaflet.pdf' } }]);
 });
 

@@ -84,7 +84,7 @@ Main fields: `output` (text for the chat, with the report), `text` (without the 
 ### Options
 
 - **EOS – Epistemic Operating System**: off = EOS is not called and nothing is checked. The answer leaves from *To Review*, with "nobody checked this answer".
-- **Think Deeper**: the same model reads every accepted sentence again. Slower and stricter: it can also stop true sentences.
+- **Think Deeper**: the same model also reads again the article or section that a sentence names. Slower and stricter: it can also stop true sentences.
 - **Online Check**: a second look on the web, only if your EOS has it switched on. It never changes the check on your documents.
 - **Evaluate as of**, **Show the Report**, **EOS Application Name**, **Round** are under *Options*. A date that is not valid gives `NOT_VERIFIED`.
 
@@ -96,6 +96,10 @@ Two ways. Connect a chat model to **Rewrite Model**: the node rewrites once by i
 
 - **After the agent** (every answer is checked): in the agent turn on *Return Intermediate Steps*, and give *Verify the Answer* the documents `{{ $json.intermediateSteps.map((s) => s.observation) }}`.
 - **As a tool of the agent**: add *Geodesia EOS Tool*. There is one output, with the outcome in `action`. An agent follows an instruction, it is not forced to: when every answer must be checked, use the first way.
+
+## True, but for another case
+
+With EOS on, every accepted sentence is read once more together with the question. A sentence that the document does say, but about another product, patient, rule or condition, is shown as not verified, and the report says what it holds for when EOS can tell. This reading needs EOS 1.8 or newer. It can also stop a few true sentences: in our own small test, labelled by an AI, EOS accepted 83 true sentences out of 89 without it and 78 with it, while the sentences about another case that got through went from 15 to 5 out of 34.
 
 ## The clean context
 

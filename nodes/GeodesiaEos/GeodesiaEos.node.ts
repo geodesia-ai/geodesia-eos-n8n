@@ -120,7 +120,7 @@ export class GeodesiaEos implements INodeType {
 				default: false,
 				displayOptions: showFor('verifyAnswer'),
 				description:
-					'Whether the same model reads every accepted sentence again in different ways. Slower and stricter: it can also stop true sentences.',
+					'Whether the same model also reads again the article or section that a sentence names. Slower and stricter: it can also stop true sentences.',
 			},
 			{
 				displayName: 'Online Check',

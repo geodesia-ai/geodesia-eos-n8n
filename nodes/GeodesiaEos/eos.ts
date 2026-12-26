@@ -293,10 +293,11 @@ class Eos {
 			const part = r.field.split('.')[0];
 			let k = '';
 			if (part === 'reading' && isDict(body.reading)) {
-				if ('depth' in body.reading) {
-					k = 'think_deeper';
+				const extra = ['depth', 'question_scope'].find((x) => x in (body.reading as Dict));
+				if (extra) {
+					k = extra === 'depth' ? 'think_deeper' : extra;
 					body.reading = { ...body.reading };
-					delete (body.reading as Dict).depth;
+					delete (body.reading as Dict)[extra];
 				} else {
 					k = 'reading';
 					delete body.reading;
@@ -694,7 +695,12 @@ export class EosClient {
 			receipt: { return: true, store: true },
 			...(answer.trim() && {
 				answer,
-				reading: { named_source: 'graph', ...(deeper && { depth: 'deep' }) },
+				// question_scope: every accepted sentence is read again together with the question
+				reading: {
+					named_source: 'graph',
+					question_scope: 'on',
+					...(deeper && { depth: 'deep' }),
+				},
 			}),
 		};
 	}
