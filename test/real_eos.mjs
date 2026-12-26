@@ -60,7 +60,9 @@ const parking = {
 	text: 'Visitors can park behind the building. The car park closes at 8 pm.',
 	title: 'Parking',
 };
-r = await eos.checkContext(Q, [parking, ...D, D[0]]);
+// The same text from another version of the file: the client itself joins identical passages
+const again = { pageContent, metadata: { title: 'Leaflet', source: 'leaflet.pdf', version: '2' } };
+r = await eos.checkContext(Q, [parking, ...D, { document: again, score: 1 }]);
 ok(
 	'repeated passage taken out, off topic one kept (EOS 1.12)',
 	r.context_cleaned &&
