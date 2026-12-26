@@ -4,11 +4,11 @@
 
 ## 1. Without network: `npm test`
 
-40 tests passed. The 10 cases of `golden.json` (the same for every Geodesia EOS plugin) give the same view, the same text and the same report, character by character. With a fake EOS: on, think deeper, an EOS without think deeper, off, online check, EOS down, time-out, 401, 429 then ok, 503 until the end, unreadable replies, unknown action, date not valid, more than 64 passages (also with EOS off), a passage too long, the reasoning of the model left out, the key never shown. The node: outputs, options, items, use as a tool, connected model.
+41 tests passed. The 10 cases of `golden.json` (the same for every Geodesia EOS plugin) give the same view, the same text and the same report, character by character. With a fake EOS: on, think deeper, an EOS without think deeper, off, online check, EOS down, time-out, 401, 429 then ok, 503 until the end, unreadable replies, unknown action, date not valid, more than 64 passages (also with EOS off), a passage too long, the reasoning of the model left out, the key never shown. The node: outputs, options, items, use as a tool, connected model.
 
 ## 2. Real EOS: `node test/real_eos.mjs`
 
-With `EOS_URL` and `EOS_API_KEY` in the environment. 18 checks passed: true answer accepted, false answer stopped, rewritten once, think deeper, off, no documents, documents loaded, context, prompt, status, receipt, memory, EOS down, wrong key.
+With `EOS_URL` and `EOS_API_KEY` in the environment. 19 checks passed with EOS 1.12.0, off topic passage taken out included: true answer accepted, false answer stopped, rewritten once, think deeper, off, no documents, documents loaded, context, prompt, status, receipt, memory, EOS down, wrong key.
 
 ## 3. Real n8n
 

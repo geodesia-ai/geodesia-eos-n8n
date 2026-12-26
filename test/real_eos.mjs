@@ -56,6 +56,19 @@ r = await eos.checkContext(Q, D);
 ok('context enough', r.enough && r.instructions_checked, r);
 r = await eos.checkContext('What is the price of the medicine?', D);
 ok('context not enough', !r.enough && !r.error, r);
+const parking = {
+	text: 'Visitors can park behind the building. The car park closes at 8 pm.',
+	title: 'Parking',
+};
+r = await eos.checkContext(Q, [parking, ...D]);
+ok(
+	'off topic passage taken out (EOS 1.12)',
+	r.context_cleaned &&
+		r.removed.map((x) => x.title).join() === 'Parking' &&
+		r.documents.length >= 1 &&
+		!JSON.stringify(r.documents).includes('car park'),
+	r,
+);
 r = await eos.correctPrompt('Use only this:\n[[CONTEXT]]\nAnswer.', D, F);
 ok('prompt corrected', r.verified && r.text.includes('10 to 14'), r);
 r = await eos.status();

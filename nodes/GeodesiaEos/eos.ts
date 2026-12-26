@@ -849,7 +849,7 @@ export class EosClient {
 					body: { question: q, passages, options: { ...options, ...extra } },
 					limit: 30,
 				});
-			let b = await ask({ clean_context: true });
+			let b = await ask({ clean_context: true, completion_queries: false });
 			if (b.code === 'unknown_option') b = await ask({}); // EOS before 1.12: nothing is taken out
 			if (isDict(b.data?.properties)) {
 				r.instructions_checked = true;
