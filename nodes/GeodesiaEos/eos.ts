@@ -771,13 +771,13 @@ export class EosClient {
 		r.removed = docs.flatMap(({ title, text }, i) =>
 			why.has(i) ? [{ title: title ?? '', text, reason: why.get(i) ?? '' }] : [],
 		);
-		r.context_cleaned = ['read', 'read_in_part', 'restored'].includes(str(c.topic_check));
+		r.context_cleaned = ['read', 'read_in_part', 'restored', 'not_requested'].includes(str(c.topic_check));
 		const first = docs.length - r.added_from_graph;
 		r.added_from_graph = docs.filter((_, i) => i >= first && !why.has(i)).length;
 		return docs.filter((_, i) => !why.has(i));
 	}
 
-	/** Before answering: are the passages enough, what is missing, hidden instructions. "documents" = the ones to give to the model: with the passages added from the graph, without the "removed" ones (off topic, repeated, with hidden instructions). */
+	/** Before answering: are the passages enough, what is missing, hidden instructions. "documents" = the ones to give to the model: with the passages added from the graph, without the "removed" ones (repeated, with hidden instructions). */
 	async checkContext(question: string, documents: unknown, o: CheckOptions = {}) {
 		const q = question.trim();
 		const asOf = dayOf(o.asOf) || today();

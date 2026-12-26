@@ -8,7 +8,7 @@
 
 ## 2. Real EOS: `node test/real_eos.mjs`
 
-With `EOS_URL` and `EOS_API_KEY` in the environment. 19 checks passed with EOS 1.12.0, off topic passage taken out included: true answer accepted, false answer stopped, rewritten once, think deeper, off, no documents, documents loaded, context, prompt, status, receipt, memory, EOS down, wrong key.
+With `EOS_URL` and `EOS_API_KEY` in the environment. 19 checks passed with EOS 1.12.1, repeated passage taken out included: true answer accepted, false answer stopped, rewritten once, think deeper, off, no documents, documents loaded, context, prompt, status, receipt, memory, EOS down, wrong key.
 
 ## 3. Real n8n
 

@@ -60,13 +60,13 @@ const parking = {
 	text: 'Visitors can park behind the building. The car park closes at 8 pm.',
 	title: 'Parking',
 };
-r = await eos.checkContext(Q, [parking, ...D]);
+r = await eos.checkContext(Q, [parking, ...D, D[0]]);
 ok(
-	'off topic passage taken out (EOS 1.12)',
+	'repeated passage taken out, off topic one kept (EOS 1.12)',
 	r.context_cleaned &&
-		r.removed.map((x) => x.title).join() === 'Parking' &&
-		r.documents.length >= 1 &&
-		!JSON.stringify(r.documents).includes('car park'),
+		r.removed.length === 1 &&
+		r.documents.length === D.length + 1 &&
+		JSON.stringify(r.documents).includes('car park'),
 	r,
 );
 r = await eos.correctPrompt('Use only this:\n[[CONTEXT]]\nAnswer.', D, F);
