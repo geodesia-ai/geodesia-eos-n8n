@@ -343,3 +343,47 @@ test('load documents, memory, receipt, status, prompt', async () => {
 	assert.equal(p.text, 'Use: [[CONTEXT]] Not 60 days.');
 	assert.equal((await client().correctPrompt('none', DOC, F)).error, 'invalid_template');
 });
+
+test('passages already in the form EOS reads keep identifier, version and date', () => {
+	const source = { id: 'a.pdf', version: '2', published_at: '2025-01-02' };
+	const passage = { text: 'a', title: 'A', source };
+	assert.deepEqual(documentsOf([passage]), [passage]);
+});
+
+test('the reasoning of the model is not part of the answer', async () => {
+	const v = await client().checkAnswer(Q, `<think>60 days?</think>\n${T}`, DOC);
+	assert.equal(calls[0].body.answer, T);
+	assert.equal(v.text, T);
+	assert.equal((await client().checkAnswer(Q, '<think>x</think>', DOC)).error, 'answer_required');
+});
+
+test('EOS off with more than 64 passages: they go on', async () => {
+	const many = Array.from({ length: 70 }, (_, i) => ({ document: { pageContent: 'p' + i } }));
+	const r = await client().checkContext(Q, many, { mode: 'off' });
+	assert.deepEqual([r.action, r.error, r.documents.length], ['OFF', '', 70]);
+	assert.equal(r.documents[69].text, 'p69');
+	assert.equal(calls.length, 0);
+});
+
+test('load documents: a passage too long stops with a clear error; the time limit is for each document', async () => {
+	answers['/v2/knowledge/documents'] = () => [200, {}];
+	const long = await client().loadDocuments([{ text: 'a' }, { text: 'x'.repeat(1_500_001) }]);
+	assert.equal(long.complete, false);
+	assert.match(long.text, /Stopped: the passages exceed 1,500,000 characters/);
+	assert.equal(calls.length, 0);
+	// three documents of 4.5 seconds each, with a limit of 5 seconds
+	const now = Date.now;
+	let late = 0;
+	Date.now = () => now() + late;
+	try {
+		const slow = async () => ((late += 4500), { status: 200, body: {} });
+		const r = await new EosClient(slow, URL_, KEY, 'test', 5).loadDocuments([
+			{ text: 'a' },
+			{ text: 'b' },
+			{ text: 'c' },
+		]);
+		assert.deepEqual([r.documents, r.complete], [3, true]);
+	} finally {
+		Date.now = now;
+	}
+});

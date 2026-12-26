@@ -4,7 +4,7 @@
 
 ## 1. Without network: `npm test`
 
-36 tests passed. The 10 cases of `golden.json` (the same for every Geodesia EOS plugin) give the same view, the same text and the same report, character by character. With a fake EOS: on, think deeper, an EOS without think deeper, off, online check, EOS down, time-out, 401, 429 then ok, 503 until the end, unreadable replies, unknown action, date not valid, more than 64 passages, the key never shown. The node: outputs, options, items, use as a tool, connected model.
+40 tests passed. The 10 cases of `golden.json` (the same for every Geodesia EOS plugin) give the same view, the same text and the same report, character by character. With a fake EOS: on, think deeper, an EOS without think deeper, off, online check, EOS down, time-out, 401, 429 then ok, 503 until the end, unreadable replies, unknown action, date not valid, more than 64 passages (also with EOS off), a passage too long, the reasoning of the model left out, the key never shown. The node: outputs, options, items, use as a tool, connected model.
 
 ## 2. Real EOS: `node test/real_eos.mjs`
 
@@ -25,6 +25,8 @@ An empty n8n, telemetry off, the package built and installed as the README says,
 - Online check: the judgement does not change. In one run the pages were read, in another EOS did not finish in time, and the report says so.
 - Tool of the AI Agent, and check after an agent with a vector store tool. The local model server has no tool calls: a small adapter turned the JSON written by the model into a tool call.
 - The key does not appear in the n8n log or, in clear, in its database.
+
+After the last corrections to the client (version, date and identifier of the passages, reasoning of the model, limits of *Load Documents*) only the main path was run again in n8n: documents loaded, true answer accepted, false answer rewritten and accepted.
 
 Screenshots of these runs are in `screenshots/`.
 

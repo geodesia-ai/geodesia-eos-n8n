@@ -137,7 +137,9 @@ export function documentsOf(x: unknown): EosDocument[] {
 			.find((v): v is string => typeof v === 'string' && v.trim() !== '');
 		if (!text) continue;
 		const m: Record<string, string> = {};
-		const all = { ...dic(d.metadata), ...d, metadata: undefined };
+		const e = dic(d.source); // a passage already in the form EOS reads
+		const own = { source_id: e.id, version: e.version, published_at: e.published_at };
+		const all = { ...own, ...dic(d.metadata), ...d, metadata: undefined };
 		for (const [k, v] of Object.entries(all))
 			if ((typeof v === 'string' || Number.isInteger(v)) && String(v).trim())
 				m[k.trim().toLowerCase().replace(/[ -]/g, '_')] = String(v).trim();
@@ -630,6 +632,9 @@ const toRewrite = (v: View) =>
 	v.verified &&
 	(v.action === 'REGENERATE' || notConfirmed(v).some((s) => s.status === 'blocked' || s.note));
 
+/** The answer without the reasoning of the model. */
+const unthink = (x: string) => x.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+
 const BAD_DATE = 'the date is not valid: write it as YYYY-MM-DD.';
 const badDate = (x: unknown) => str(x).trim() !== '' && !dayOf(x);
 
@@ -688,7 +693,7 @@ export class EosClient {
 
 	/** Which sentences hold, what to do next, the text to show and the report. */
 	async checkAnswer(question: string, answer: string, documents: unknown, o: CheckOptions = {}) {
-		const [q, a] = [question.trim(), answer.trim()];
+		const [q, a] = [question.trim(), unthink(answer)];
 		const none = (code: string, message: string) =>
 			viewOf({ data: null, code, message, off: [] }, a);
 		let v: View;
@@ -714,8 +719,7 @@ export class EosClient {
 					const bad = notConfirmed(v);
 					let b = '';
 					try {
-						b = await o.rewrite(rewritePrompt(q, docs, a, bad));
-						b = b.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+						b = unthink(await o.rewrite(rewritePrompt(q, docs, a, bad)));
 					} catch {
 						b = ''; // the first answer keeps its judgement
 					}
@@ -751,6 +755,17 @@ export class EosClient {
 			documents: [] as EosDocument[],
 			text: '',
 		};
+		if (o.mode === 'off') {
+			let all: Dict[] | EosDocument[];
+			try {
+				all = documentsOf(documents);
+			} catch {
+				all = flat(documents).map(fromN8n); // too many to check, but nobody checks them
+			}
+			return { ...r, action: 'OFF', documents: all, text: 'EOS is off.' };
+		}
+		if (badDate(o.asOf))
+			return { ...r, error: 'invalid_date', message: BAD_DATE, text: `Not verified: ${BAD_DATE}` };
 		let docs: EosDocument[];
 		try {
 			docs = documentsOf(documents);
@@ -758,9 +773,6 @@ export class EosClient {
 			const message = (e as RangeError).message;
 			return { ...r, error: 'invalid_input', message, text: `Not verified: ${message}` };
 		}
-		if (o.mode === 'off') return { ...r, action: 'OFF', documents: docs, text: 'EOS is off.' };
-		if (badDate(o.asOf))
-			return { ...r, error: 'invalid_date', message: BAD_DATE, text: `Not verified: ${BAD_DATE}` };
 		const eos = this.eos();
 		const d = await eos.evaluate(this.request(q, docs, '', { asOf }));
 		if (d.data) {
@@ -827,21 +839,27 @@ export class EosClient {
 		return r;
 	}
 
-	/** All the pieces of each document, in reading order, with file name or title -> the EOS knowledge graph. */
+	/** All the pieces of each document, in reading order, with file name or title -> the EOS knowledge graph. The time limit counts for each document. */
 	async loadDocuments(documents: unknown) {
-		const eos = this.eos();
-		const rows = flat(documents);
 		const found = new Map<string, { title: string; passages: string[] }>();
-		for (let k = 0; k < rows.length; k += 64)
-			for (const d of documentsOf(rows.slice(k, k + 64))) {
-				const hash = () => createHash('sha256').update(d.text).digest('hex').slice(0, 16);
-				const id = d.source?.id ?? 'text-' + hash();
-				if (!found.has(id)) found.set(id, { title: d.title ?? id, passages: [] });
-				found.get(id)!.passages.push(d.text);
-			}
 		let error = '';
 		let n = 0;
+		for (const row of flat(documents)) {
+			try {
+				for (const d of documentsOf([row])) {
+					const hash = () => createHash('sha256').update(d.text).digest('hex').slice(0, 16);
+					const id = d.source?.id ?? 'text-' + hash();
+					if (!found.has(id)) found.set(id, { title: d.title ?? id, passages: [] });
+					found.get(id)!.passages.push(d.text);
+				}
+			} catch (e) {
+				error = (e as RangeError).message;
+				break;
+			}
+		}
 		for (const [id, { title, passages }] of found) {
+			if (error) break;
+			const eos = this.eos();
 			for (let k = 0; k < passages.length && !error; k += 200) {
 				const piece = { id, title, passages: passages.slice(k, k + 200), append: k > 0 };
 				const body = { application: this.application, documents: [piece] };
