@@ -296,6 +296,34 @@ test('check the context: hidden instructions and passages from the graph', async
 	assert.deepEqual(facts.documents, ['leaflet.pdf']);
 });
 
+test('check the context: what EOS takes out does not reach the model', async () => {
+	const accept = golden.find((x) => x.name === 'accept').reply;
+	const cut = { kept: [1], removed: [{ passage: 0, reason: 'off_topic' }], topic_check: 'read' };
+	const parking = { text: 'Visitor parking is behind the building.', title: 'Parking' };
+	const clean = (clean_context) => ({
+		'/v2/evaluate': () => [200, accept],
+		'/v2/before-answer': (b) => [
+			200,
+			{ properties: { clean: {} }, ...(b.options.clean_context ? { clean_context } : {}) },
+		],
+	});
+	answers = clean(cut);
+	let r = await client().checkContext(Q, [parking, ...DOC]);
+	assert.deepEqual(r.documents, documentsOf(DOC));
+	assert.deepEqual(r.removed, [{ ...parking, reason: 'off_topic' }]);
+	assert.equal(r.context_cleaned, true);
+	assert.match(r.text, /1 passage taken out of the context: off topic\./);
+	answers = clean({ ...cut, kept: [] }); // one passage in neither list: EOS is not believed
+	r = await client().checkContext(Q, [parking, ...DOC]);
+	assert.deepEqual([r.documents.length, r.removed, r.context_cleaned], [2, [], false]);
+	answers['/v2/before-answer'] = (b) =>
+		b.options.clean_context
+			? [400, { error: { code: 'unknown_option', message: 'no' } }]
+			: [200, { properties: { clean: {} } }];
+	r = await client().checkContext(Q, [parking, ...DOC]);
+	assert.deepEqual([r.documents.length, r.instructions_checked], [2, true]);
+});
+
 test('load documents, memory, receipt, status, prompt', async () => {
 	answers = {
 		'/v2/knowledge/documents': () => [200, {}],

@@ -62,7 +62,7 @@ Chat → Search the documents → Check the context → Write the answer → Ver
 
 | Operation | What it does |
 |---|---|
-| **Check the Context** | Are the passages enough? What is missing, suggested searches, hidden instructions. `documents` holds the passages, with those added from the EOS graph: give these to your model and to *Verify the Answer*. |
+| **Check the Context** | Are the passages enough? What is missing, suggested searches, hidden instructions. `documents` holds the clean context: without the passages that are off topic, repeated or with hidden instructions (`removed` says which and why), with those added from the EOS graph: give these to your model and to *Verify the Answer*. |
 | **Verify the Answer** | Checks every sentence and chooses the output |
 | **Correct the Prompt** | From your prompt with `[[CONTEXT]]` once, the documents and the wrong answer, a corrected prompt |
 | **Load Documents** | Loads whole documents into the EOS graph: all the passages of each, in reading order |
@@ -96,6 +96,14 @@ Two ways. Connect a chat model to **Rewrite Model**: the node rewrites once by i
 
 - **After the agent** (every answer is checked): in the agent turn on *Return Intermediate Steps*, and give *Verify the Answer* the documents `{{ $json.intermediateSteps.map((s) => s.observation) }}`.
 - **As a tool of the agent**: add *Geodesia EOS Tool*. There is one output, with the outcome in `action`. An agent follows an instruction, it is not forced to: when every answer must be checked, use the first way.
+
+## The clean context
+
+With *Check the Context*, EOS takes out of the passages found those that are **off topic** for the question, **repeated**, or with **hidden instructions**, and says which and why in `removed`.
+
+- EOS decides, not the plugin. It needs EOS 1.12 or later: with an earlier one, or if EOS does not reply, nothing is taken out and `context_cleaned` is false.
+- When in doubt a passage stays. If the passages were enough to answer and without the off topic ones they are not, some of these come back, the nearest to the subject first, until they are enough again. If all are off topic, the nearest one stays.
+- A passage on the same subject but about another case (for example the dose for children when the question is about adults) counts as on topic. The check of the answer looks at that.
 
 ## What leaves your network
 

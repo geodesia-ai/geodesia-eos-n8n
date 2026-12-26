@@ -3,6 +3,7 @@
 | Dify | n8n | What differs, and why |
 |---|---|---|
 | Check the context | Check the Context | No field for the system prompt: the shared client does not have it |
+| Clean the context | Check the Context | Same operation as the check: `documents` are already clean |
 | Verify the answer | Verify the Answer | Three outputs instead of fields to test. A connected model can rewrite once |
 | Correct the prompt | Correct the Prompt | `[[CONTEXT]]` as well as `{{CONTEXT}}`, which n8n would read as an expression |
 | Memory and receipts | Memory and Receipts | Same choices |

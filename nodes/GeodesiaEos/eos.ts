@@ -8,6 +8,14 @@ import { sleep, type IDataObject } from 'n8n-workflow';
 
 export type Dict = Record<string, unknown>;
 
+type Removed = { title: string; text: string; reason: string };
+
+const REASONS: Record<string, string> = {
+	off_topic: 'off topic',
+	duplicate: 'repeated',
+	hidden_instruction: 'hidden instructions',
+};
+
 export interface EosDocument {
 	text: string;
 	title?: string;
@@ -738,7 +746,32 @@ export class EosClient {
 		};
 	}
 
-	/** Before answering: are the passages enough, what is missing, hidden instructions, passages added from the graph. */
+	/** The passages EOS keeps. Without its word nothing is taken out. */
+	private cleaned(
+		docs: EosDocument[],
+		reply: unknown,
+		r: { removed: Removed[]; context_cleaned: boolean; added_from_graph: number },
+	) {
+		const c = dic(reply);
+		const kept = lst(c.kept);
+		const why = new Map(
+			lst(c.removed)
+				.filter((x) => isDict(x) && Number.isInteger(x.passage))
+				.map((x) => [dic(x).passage as number, str(dic(x).reason)]),
+		);
+		const all = [...kept, ...why.keys()].sort((a, b) => Number(a) - Number(b));
+		const whole = all.length === docs.length && all.every((x, i) => x === i);
+		if (!whole) return docs; // every passage must be in one of the two lists
+		r.removed = docs.flatMap(({ title, text }, i) =>
+			why.has(i) ? [{ title: title ?? '', text, reason: why.get(i) ?? '' }] : [],
+		);
+		r.context_cleaned = ['read', 'read_in_part', 'restored'].includes(str(c.topic_check));
+		const first = docs.length - r.added_from_graph;
+		r.added_from_graph = docs.filter((_, i) => i >= first && !why.has(i)).length;
+		return docs.filter((_, i) => !why.has(i));
+	}
+
+	/** Before answering: are the passages enough, what is missing, hidden instructions. "documents" = the ones to give to the model: with the passages added from the graph, without the "removed" ones (off topic, repeated, with hidden instructions). */
 	async checkContext(question: string, documents: unknown, o: CheckOptions = {}) {
 		const q = question.trim();
 		const asOf = dayOf(o.asOf) || today();
@@ -752,6 +785,8 @@ export class EosClient {
 			error: '',
 			message: '',
 			added_from_graph: 0,
+			removed: [] as Removed[],
+			context_cleaned: false,
 			documents: [] as EosDocument[],
 			text: '',
 		};
@@ -781,23 +816,6 @@ export class EosClient {
 			r.action = KNOWN.includes(action) ? action : 'REVIEW';
 			Object.assign(r, gapsOf(d.data));
 		} else Object.assign(r, { error: d.code, message: d.message });
-		if (docs.length) {
-			const passages = docs.map(({ text, title, label, valid_from, valid_to }, id) => {
-				const x = { text, id, title, label, valid_from, valid_to };
-				return Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined));
-			});
-			const options = { injection_scan: true, check_versions: true, max_seconds: 20, as_of: asOf };
-			const b = await eos.call('POST', '/v2/before-answer', {
-				body: { question: q, passages, options },
-				limit: 30,
-			});
-			if (isDict(b.data?.properties)) {
-				r.instructions_checked = true;
-				r.hidden_instructions = lst(dic(b.data.properties.clean).evidence).some((x) =>
-					str(dic(x).check).startsWith('injected_instruction'),
-				);
-			}
-		}
 		if (d.data && !r.enough && docs.length) {
 			const ids = new Set(docs.map((x) => x.source?.id).filter((x) => x));
 			const wanted = new Set([...r.missing.slice(0, 6), ...r.searches.slice(0, 4), q]);
@@ -820,13 +838,37 @@ export class EosClient {
 				r.added_from_graph += 1;
 			}
 		}
+		if (docs.length) {
+			const passages = docs.map(({ text, title, label, valid_from, valid_to }, id) => {
+				const x = { text, id, title, label, valid_from, valid_to };
+				return Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined));
+			});
+			const options = { injection_scan: true, check_versions: true, max_seconds: 20, as_of: asOf };
+			const ask = (extra: Dict) =>
+				eos.call('POST', '/v2/before-answer', {
+					body: { question: q, passages, options: { ...options, ...extra } },
+					limit: 30,
+				});
+			let b = await ask({ clean_context: true });
+			if (b.code === 'unknown_option') b = await ask({}); // EOS before 1.12: nothing is taken out
+			if (isDict(b.data?.properties)) {
+				r.instructions_checked = true;
+				r.hidden_instructions = lst(dic(b.data.properties.clean).evidence).some((x) =>
+					str(dic(x).check).startsWith('injected_instruction'),
+				);
+				docs = this.cleaned(docs, b.data?.clean_context, r);
+			}
+		}
 		r.documents = docs;
+		const n = r.removed.length;
+		const reasons = [...new Set(r.removed.map((x) => REASONS[x.reason] ?? x.reason))].join(', ');
 		r.text =
 			(r.enough
 				? 'The sources are enough to answer.'
 				: r.error
 					? `Not verified: ${r.message}`
 					: 'Information is missing.') +
+			(n ? `\n${n} passage${n > 1 ? 's' : ''} taken out of the context: ${reasons}.` : '') +
 			r.missing
 				.slice(0, 6)
 				.map((x) => '\n- ' + x)
