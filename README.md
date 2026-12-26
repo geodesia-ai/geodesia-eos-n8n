@@ -1,0 +1,119 @@
+# Geodesia EOS for n8n
+
+This node checks AI answers against your documents, sentence by sentence.
+
+- **Before the answer** it says whether the passages found are enough, what is missing, and whether a document contains hidden instructions.
+- **After the answer** it says which sentences your documents support, which they contradict and which could not be confirmed. Accepted answers, answers to try again and answers to review leave the node from three different outputs.
+
+The judgement is made by EOS (Epistemic Operating System), a separate service. This node connects n8n to it; it does not contain EOS or any model. Your own model writes the answers.
+
+![The example workflow](screenshots/workflow.png)
+
+## Requirements
+
+- A running EOS service that n8n can reach, and its key. Tested with EOS 1.11.0.
+- A self-hosted n8n. Tested with 2.49.9.
+
+## Install
+
+The package is not on npm: build the file, then install it in your n8n.
+
+1. Build it (Node.js 22 or newer):
+
+       npm install && npm run build && npm pack
+
+2. Copy the file into the n8n container, install it and restart. `n8n` is the name of your container:
+
+       docker cp n8n-nodes-geodesia-eos-0.1.0.tgz n8n:/tmp/
+       docker exec n8n sh -c 'mkdir -p ~/.n8n/nodes && cd ~/.n8n/nodes && npm install --omit=peer --ignore-scripts /tmp/n8n-nodes-geodesia-eos-0.1.0.tgz'
+       docker restart n8n
+
+   The node stays in the n8n data volume. Without Docker, run the same `npm install` in `~/.n8n/nodes` of the user that runs n8n.
+
+3. In n8n create the credential **Geodesia EOS API**. n8n tests address and key when you save.
+
+| Field | What to enter |
+|---|---|
+| EOS Address | IP or name with the port, for example `192.168.1.20:8791`. Without `http://` or `https://`, `http://` is used. |
+| EOS Key | The key of your EOS service |
+| EOS Application Name | Default `n8n`. Keeps the memory of different applications apart. |
+| Online Check | Let the node choose, always on, or never |
+
+If n8n runs in a container, `127.0.0.1` is the container itself: use the name of the EOS container on a shared Docker network, or the address of the machine. If your administrator set `N8N_SSRF_PROTECTION_ENABLED`, private addresses are blocked until the EOS address is allowed.
+
+**n8n Cloud** accepts only community nodes verified by n8n. This one is not verified, and it was not tried there. Verification asks for the MIT licence, a public GitHub repository and publication on npm; EOS would also have to be reachable from the internet.
+
+## Example
+
+Import `example/geodesia_eos_chat.json` (*Import from file*), then choose your credentials and your models in the nodes *Embeddings* and *Your model*.
+
+1. Run *Load documents (run once)*. It fills the vector store and the EOS graph with five example passages.
+2. Open the chat and ask: *How long is the treatment after knee replacement surgery?*
+
+```
+Chat → Search the documents → Check the context → Write the answer → Verify the answer → Chat reply
+                                                                      ↑              ↓ Try Again
+                                                                      └── Rewrite the answer (once)
+```
+
+![The answer in the chat](screenshots/public_chat.png)
+
+## Operations
+
+| Operation | What it does |
+|---|---|
+| **Check the Context** | Are the passages enough? What is missing, suggested searches, hidden instructions. `documents` holds the passages, with those added from the EOS graph: give these to your model and to *Verify the Answer*. |
+| **Verify the Answer** | Checks every sentence and chooses the output |
+| **Correct the Prompt** | From your prompt with `[[CONTEXT]]` once, the documents and the wrong answer, a corrected prompt |
+| **Load Documents** | Loads whole documents into the EOS graph: all the passages of each, in reading order |
+| **Memory and Receipts** | Conflicts, proposals, history, reviews to do, signed receipt |
+| **EOS Status** | Is EOS ready, and which modules are on |
+
+**Documents From** says where the passages are. *Previous Items*: each input item is a passage, as the vector store nodes give them, and the node runs once for all. *JSON Field*: a list in an expression, and the node runs once for each item.
+
+### Outputs of Verify the Answer
+
+| Output | `action` | What to do |
+|---|---|---|
+| **Accepted** | `ACCEPT` without reserve | Show the answer |
+| **Try Again** | `REGENERATE`, `RETRIEVE` | Rewrite with `rewrite_prompt`, or search again with `searches` |
+| **To Review** | Everything else: accepted with a flag, `VERIFY`, `REVIEW`, `ABSTAIN`, `NOT_VERIFIED`, `OFF` | Show `output`, or call a person |
+
+Main fields: `output` (text for the chat, with the report), `text` (without the report), `report`, `deliverable`, `sentences`, `missing`, `searches`, `safe_answer`, `rewrite_prompt`, `evaluation_id`, `receipt_id`. **Treat an answer as verified only when `deliverable` is true.** `verified` means that EOS gave a judgement, not that the answer is right.
+
+### Options
+
+- **EOS – Epistemic Operating System**: off = EOS is not called and nothing is checked. The answer leaves from *To Review*, with "nobody checked this answer".
+- **Think Deeper**: the same model reads every accepted sentence again. Slower and stricter: it can also stop true sentences.
+- **Online Check**: a second look on the web, only if your EOS has it switched on. It never changes the check on your documents.
+- **Evaluate as of**, **Show the Report**, **EOS Application Name**, **Round** are under *Options*. A date that is not valid gives `NOT_VERIFIED`.
+
+### Rewriting
+
+Two ways. Connect a chat model to **Rewrite Model**: the node rewrites once by itself and checks again. Or build the loop yourself, as in the example, and set *Round* to `{{ $runIndex }}`.
+
+### With the AI Agent
+
+- **After the agent** (every answer is checked): in the agent turn on *Return Intermediate Steps*, and give *Verify the Answer* the documents `{{ $json.intermediateSteps.map((s) => s.observation) }}`.
+- **As a tool of the agent**: add *Geodesia EOS Tool*. There is one output, with the outcome in `action`. An agent follows an instruction, it is not forced to: when every answer must be checked, use the first way.
+
+## What leaves your network
+
+The node contacts only the EOS address in the credential: question, passages with titles and dates, answer. EOS stores a signed receipt and updates its memory. With *Online Check* on, EOS sends sentences and references to the web, never your documents. When EOS is off, nothing is sent.
+
+n8n itself asks npm about the community nodes shown in its editor, by package name.
+
+## Limits
+
+- EOS can be wrong. Keep a person in charge of decisions that matter.
+- If EOS does not answer within 100 seconds, the result is `NOT_VERIFIED`, never "verified", and the workflow goes on: use the outputs, not the errors of n8n.
+- Load your documents with *Load Documents*, whole. EOS reads accepted sentences again on the whole document; EOS 1.11.0 can stop a true sentence when its document was never loaded (corrected in 1.11.1).
+- At most 64 passages for each check.
+- A search that finds nothing stops an n8n workflow. Turn on *Always Output Data* in the settings of the search node, as in the example.
+- The answer appears after the check, not word by word.
+
+Differences from the Dify plugin: [PARITY.md](PARITY.md). What was tested: [TESTS.md](TESTS.md).
+
+## Licence
+
+Licence: not yet chosen. This is an open decision of the owner: n8n verifies only packages under the MIT licence, and until then the n8n linter reports one error for it.

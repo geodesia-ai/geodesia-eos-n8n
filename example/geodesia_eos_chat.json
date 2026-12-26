@@ -1,0 +1,543 @@
+{
+  "name": "Geodesia EOS: chat with checked answers",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 1. Load once\nRun this part by hand before the first question. Replace the example passages with your own documents.\n\nIt fills the vector store of n8n (in memory: it is empty again after a restart) and the EOS knowledge graph.",
+        "height": 720,
+        "width": 1120,
+        "color": 7
+      },
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -240
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "00000000-0000-4000-8000-000000000002",
+      "name": "Load documents (run once)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    \"title\": \"Medicine leaflet\",\n    \"source\": \"leaflet.pdf\",\n    \"text\": \"Knee replacement surgery\\nThe recommended duration of treatment is 10 to 14 days.\"\n  },\n  {\n    \"title\": \"Medicine leaflet\",\n    \"source\": \"leaflet.pdf\",\n    \"text\": \"Hip replacement surgery\\nThe recommended duration of treatment is 32 to 38 days.\"\n  },\n  {\n    \"title\": \"Medicine leaflet\",\n    \"source\": \"leaflet.pdf\",\n    \"text\": \"Do not take the medicine if you are allergic to the active substance.\"\n  },\n  {\n    \"title\": \"Travel rules\",\n    \"source\": \"rules.pdf\",\n    \"text\": \"Employees may travel in business class only on flights longer than 8 hours.\"\n  },\n  {\n    \"title\": \"Travel rules\",\n    \"source\": \"rules.pdf\",\n    \"text\": \"Travel expenses must be submitted within 30 days.\"\n  }\n].map((json) => ({ json }));"
+      },
+      "id": "00000000-0000-4000-8000-000000000003",
+      "name": "Example documents",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "geodesia_example"
+        },
+        "clearStore": true
+      },
+      "id": "00000000-0000-4000-8000-000000000004",
+      "name": "Fill the vector store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        440,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "title",
+                "value": "={{ $json.title }}"
+              },
+              {
+                "name": "source",
+                "value": "={{ $json.source }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000005",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000006",
+      "name": "Embeddings",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        320
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "service",
+        "operation": "loadDocuments",
+        "documentsFrom": "json",
+        "documents": "={{ $('Example documents').all().map((x) => x.json) }}",
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000007",
+      "name": "Load documents",
+      "type": "n8n-nodes-geodesia-eos.geodesiaEos",
+      "typeVersion": 1,
+      "position": [
+        820,
+        120
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "geodesiaEosApi": {
+          "id": "",
+          "name": "Geodesia EOS API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## 2. Chat\nEOS checks the passages before the answer, and every sentence after it. What does not hold is rewritten once by your model and checked again.",
+        "height": 800,
+        "width": 2320,
+        "color": 7
+      },
+      "id": "00000000-0000-4000-8000-000000000008",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000009",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -20,
+        800
+      ],
+      "webhookId": "6f0f3c52-1d3e-4a7e-9a53-7a1d3f0e9c11"
+    },
+    {
+      "parameters": {
+        "mode": "load",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "geodesia_example"
+        },
+        "prompt": "={{ $json.chatInput }}",
+        "topK": 4
+      },
+      "id": "00000000-0000-4000-8000-000000000010",
+      "name": "Search the documents",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        200,
+        800
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "resource": "answerCheck",
+        "operation": "checkContext",
+        "question": "={{ $('When chat message received').first().json.chatInput }}",
+        "documentsFrom": "items",
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000011",
+      "name": "Check the context",
+      "type": "n8n-nodes-geodesia-eos.geodesiaEos",
+      "typeVersion": 1,
+      "position": [
+        520,
+        800
+      ],
+      "credentials": {
+        "geodesiaEosApi": {
+          "id": "",
+          "name": "Geodesia EOS API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').first().json.chatInput }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Answer the question in one or two complete sentences, using only these passages. If they do not hold the answer, say so.\n\n{{ $json.documents.map((d, i) => `[${i + 1}] ${d.title ?? ''}\\n${d.text}`).join('\\n\\n') }}"
+            }
+          ]
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000012",
+      "name": "Write the answer",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        740,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "answerCheck",
+        "operation": "verifyAnswer",
+        "question": "={{ $('When chat message received').first().json.chatInput }}",
+        "answer": "={{ $json.text }}",
+        "documentsFrom": "json",
+        "documents": "={{ $('Check the context').first().json.documents }}",
+        "options": {
+          "round": "={{ $runIndex }}"
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000013",
+      "name": "Verify the answer",
+      "type": "n8n-nodes-geodesia-eos.geodesiaEos",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        780
+      ],
+      "credentials": {
+        "geodesiaEosApi": {
+          "id": "",
+          "name": "Geodesia EOS API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a",
+              "leftValue": "={{ $json.round }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "b",
+              "leftValue": "={{ $json.rewrite_prompt }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000014",
+      "name": "First round?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1380,
+        920
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.rewrite_prompt }}"
+      },
+      "id": "00000000-0000-4000-8000-000000000015",
+      "name": "Rewrite the answer",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1640,
+        980
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a",
+              "name": "output",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000016",
+      "name": "Chat reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1980,
+        780
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000017",
+      "name": "Your model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        740,
+        1120
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Load documents (run once)": {
+      "main": [
+        [
+          {
+            "node": "Example documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Example documents": {
+      "main": [
+        [
+          {
+            "node": "Fill the vector store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Fill the vector store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fill the vector store": {
+      "main": [
+        [
+          {
+            "node": "Load documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Search the documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search the documents": {
+      "main": [
+        [
+          {
+            "node": "Check the context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the context": {
+      "main": [
+        [
+          {
+            "node": "Write the answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the answer": {
+      "main": [
+        [
+          {
+            "node": "Verify the answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rewrite the answer": {
+      "main": [
+        [
+          {
+            "node": "Verify the answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify the answer": {
+      "main": [
+        [
+          {
+            "node": "Chat reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "First round?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chat reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "First round?": {
+      "main": [
+        [
+          {
+            "node": "Rewrite the answer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chat reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Fill the vector store",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Search the documents",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write the answer",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Rewrite the answer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

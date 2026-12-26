@@ -1,0 +1,14 @@
+{
+	"node": "n8n-nodes-geodesia-eos.geodesiaEos",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Utility"],
+	"alias": ["EOS", "RAG", "Hallucination", "Fact check", "Groundedness", "Verify answer"],
+	"resources": {
+		"primaryDocumentation": [
+			{
+				"url": "https://docs.n8n.io/integrations/community-nodes/installation/"
+			}
+		]
+	}
+}
