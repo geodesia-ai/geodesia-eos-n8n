@@ -750,7 +750,7 @@
    "receipt_id": "rc_1"
   },
   "text": "The recommended duration of treatment is 10 to 14 days.",
-  "report": "**With EOS** · every sentence checked Think deeper: the same model read the sentences again in different ways.\n\n#### ✅ Answer supported by the sources\n\n**1 of 1 sentences confirmed by your documents**\n\n🟢 **Confirmed** — The recommended duration of treatment is 10 to 14 days.  \nFound in: Leaflet\n\n🟢 **Enough information was found to answer**  \nrisk that something is missing: 0.12 (threshold 0.50)\n\nSigned receipt: `rc_1`"
+  "report": "**With EOS** · every sentence checked. Think deeper: the same model read the sentences again in different ways.\n\n#### ✅ Answer supported by the sources\n\n**1 of 1 sentences confirmed by your documents**\n\n🟢 **Confirmed** — The recommended duration of treatment is 10 to 14 days.  \nFound in: Leaflet\n\n🟢 **Enough information was found to answer**  \nrisk that something is missing: 0.12 (threshold 0.50)\n\nSigned receipt: `rc_1`"
  },
  {
   "name": "not_verified",

@@ -11,7 +11,7 @@ The judgement is made by EOS (Epistemic Operating System), a separate service. T
 
 ## Requirements
 
-- A running EOS service that n8n can reach, and its key. Tested with EOS 1.11.0.
+- A running EOS service that n8n can reach, and its key. Tested with EOS 1.11.0 and 1.11.1.
 - A self-hosted n8n. Tested with 2.49.9.
 
 ## Install

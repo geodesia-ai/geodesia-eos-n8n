@@ -462,7 +462,7 @@ export function delivery(v: View): string {
 function statusLine(v: View): string {
 	if (v.action === 'OFF') return '**Without EOS** · nobody checked this answer';
 	if (v.action === 'NOT_VERIFIED') return '**With EOS** · not verified: EOS gave no judgement';
-	const deeper = ' Think deeper: the same model read the sentences again in different ways.';
+	const deeper = '. Think deeper: the same model read the sentences again in different ways.';
 	return '**With EOS** · every sentence checked' + (v.think_deeper ? deeper : '');
 }
 

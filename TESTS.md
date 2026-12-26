@@ -26,7 +26,7 @@ An empty n8n, telemetry off, the package built and installed as the README says,
 - Tool of the AI Agent, and check after an agent with a vector store tool. The local model server has no tool calls: a small adapter turned the JSON written by the model into a tool call.
 - The key does not appear in the n8n log or, in clear, in its database.
 
-After the last corrections to the client (version, date and identifier of the passages, reasoning of the model, limits of *Load Documents*) only the main path was run again in n8n: documents loaded, true answer accepted, false answer rewritten and accepted.
+The final version passed the unit tests and the main path in n8n again, with EOS 1.11.1. After the last corrections to the client (version, date and identifier of the passages, reasoning of the model, limits of *Load Documents*) only the main path was run again in n8n: documents loaded, true answer accepted, false answer rewritten and accepted.
 
 Screenshots of these runs are in `screenshots/`.
 
