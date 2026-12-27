@@ -44,4 +44,4 @@ Screenshots of these runs are in `screenshots/`.
 - More than one question at the same time.
 
 ## 27 December 2026: new fields of EOS
-Parts of the question without an answer, suggestion, exception, required check that did not run, sentence not sent online, old text kept until the last piece of a document is in: all tested without network, with the shared cases. The shared Python client was also run on a real EOS that has these fields. NOT tested again inside the real host product after this change.
+Parts of the question without an answer, suggestion, exception, required check that did not run, sentence not sent online, old text kept until the last piece of a document is in: all tested without network, with the shared cases. The shared Python client was also run on a real EOS that has these fields. Later the same day, with a test build of EOS 1.14 that sends them: `test/real_eos.mjs`, all passed (the client; not inside n8n itself).
