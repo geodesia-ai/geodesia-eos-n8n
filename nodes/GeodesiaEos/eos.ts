@@ -33,6 +33,8 @@ export interface Sentence {
 	source: string;
 	source_title: string;
 	note: string;
+	suggestion: string;
+	exception: string;
 	graph: string;
 	graph_text: string;
 	graph_title: string;
@@ -59,6 +61,8 @@ export interface View {
 	options_off: string[];
 	answer: string;
 	safe_answer: string;
+	not_deliverable: string[];
+	unanswered: string[];
 	evaluation_id: string;
 	receipt_id: string;
 	rewritten?: string[];
@@ -357,6 +361,7 @@ const ONLINE: Record<string, string> = {
 	doi_of_another_work: '🔴 **The DOI leads to another work**',
 	not_found: '🟠 **Reference not found**',
 	lookup_failed: '⚪ **Archives not reachable**',
+	not_sent: '🔒 **Not sent online: it has private data**',
 };
 
 /** The words and the title of the source: the literal quote, or the place EOS points at. */
@@ -383,6 +388,9 @@ function noteOf(s: Dict): string {
 		graph_not_confirmed: 'named_source',
 		question_scope_not_confirmed: 'question_scope',
 		source_order_not_confirmed: 'source_order',
+		condition_count_not_confirmed: 'conditions',
+		absence_not_proven: 'text_check',
+		unit_not_in_source: 'text_check',
 	};
 	const x = s[where[str(s.cause)] ?? ''];
 	if (!isDict(x)) return '';
@@ -421,6 +429,8 @@ export function viewOf(
 			options_off: r.off,
 			answer,
 			safe_answer: '',
+			not_deliverable: [],
+			unanswered: [],
 			evaluation_id: '',
 			receipt_id: '',
 		};
@@ -430,7 +440,7 @@ export function viewOf(
 	return {
 		action,
 		verified: true,
-		deliverable: action === 'ACCEPT' && e.flagged === false && e.status === 'OK',
+		deliverable: action === 'ACCEPT' && e.flagged === false && e.status === 'OK' && e.deliverable !== false,
 		error: '',
 		message: str(e.reason),
 		sentences: lst(d.sentences)
@@ -442,6 +452,8 @@ export function viewOf(
 				support: s.support ?? null,
 				...cited(s, docs),
 				note: noteOf(s),
+				suggestion: str(dic(s.suggestion).message),
+				exception: str(dic(s.exception).message),
 				...graphOf(s),
 			})),
 		...gapsOf(d),
@@ -454,6 +466,11 @@ export function viewOf(
 		options_off: r.off,
 		answer,
 		safe_answer: str(dic(dic(d.remediation).safe_answer).text),
+		not_deliverable: lst(e.not_deliverable).filter((x): x is string => typeof x === 'string'),
+		unanswered: lst(dic(d.question_parts).parts)
+			.map(dic)
+			.filter((x) => x.state === 'unanswered')
+			.map((x) => str(x.text)),
 		evaluation_id: str(d.evaluation_id),
 		receipt_id: str(dic(d.receipt).receipt_id),
 	};
@@ -464,7 +481,14 @@ export function delivery(v: View): string {
 	if (v.deliverable) return v.answer;
 	if (v.action === 'NOT_VERIFIED')
 		return '⚠️ This answer was not verified: EOS gave no judgement.\n\n' + v.answer;
-	if (v.safe_answer.trim()) return 'I report only what the sources support:\n\n' + v.safe_answer;
+	const rest = v.unanswered.length
+		? '\n\nNot answered:' + v.unanswered.map((x) => '\n- ' + x).join('')
+		: '';
+	// every sentence holds, but the question asked more
+	if (v.action === 'ACCEPT' && v.unanswered.length && v.not_deliverable.join() === 'question_part_unanswered')
+		return `⚠️ This answers only a part of the question.\n\n${v.answer}${rest}`;
+	if (v.safe_answer.trim())
+		return 'I report only what the sources support:\n\n' + v.safe_answer + rest;
 	const missing = v.missing.slice(0, 5).map((x) => '\n- ' + x);
 	return 'I cannot give a verified answer with the available sources.' + missing.join('');
 }
@@ -486,16 +510,18 @@ function sentenceLines(s: Sentence): string {
 		return (
 			`🟢 **Confirmed** — ${text}` +
 			(where && `  \nFound in: ${where}`) +
-			(again ? ' · checked again on the whole document' : '')
+			(again ? ' · checked again on the whole document' : '') +
+			(s.exception && `  \n⚠️ ${clean(s.exception, 400)}`)
 		);
 	}
+	const hint = s.suggestion && `\n\n💡 ${clean(s.suggestion, 400)}`;
 	if (s.status === 'blocked') {
 		const names: Record<string, string> = {
 			contradicts_context: 'Wrong',
 			not_in_context: 'Not in the documents found',
 		};
 		const quote = `\n\n> The document says: «${clean(s.source, 400)}»` + (title && ` — ${title}`);
-		return `🔴 **${names[str(s.cause)] ?? 'Stopped'}** — ${text}` + (s.source && quote);
+		return `🔴 **${names[str(s.cause)] ?? 'Stopped'}** — ${text}` + (s.source && quote) + hint;
 	}
 	const whole =
 		`\n\n> The whole document says: «${clean(s.graph_text, 400)}»` +
@@ -503,7 +529,8 @@ function sentenceLines(s: Sentence): string {
 	return (
 		`🟠 **Not confirmed** — ${text}` +
 		(s.note && `  \n${clean(s.note, 400)}`) +
-		(s.note && s.graph_text && whole)
+		(s.note && s.graph_text && whole) +
+		hint
 	);
 }
 
@@ -537,6 +564,17 @@ export function report(v: View): string {
 				'What EOS corrected in the first draft',
 				v.rewritten.map((x) => '🔴 ' + clean(x)),
 			),
+		);
+	if (v.unanswered.length)
+		r.push(
+			list(
+				'The answer does not cover the whole question',
+				v.unanswered.map((x) => clean(x, 240)),
+			),
+		);
+	if (v.not_deliverable.includes('required_check_unavailable'))
+		r.push(
+			'A check that your rules require could not run, so this answer cannot be delivered as verified.',
 		);
 	const { status, score, threshold } = v.sufficiency;
 	if (status === 'sufficient' || status === 'insufficient') {
@@ -651,7 +689,8 @@ const badDate = (x: unknown) => str(x).trim() !== '' && !dayOf(x);
 function rewritePrompt(q: string, docs: EosDocument[], a: string, bad: Sentence[]): string {
 	const sources = docs.map((d, i) => `[${i + 1}] ${d.title ?? ''}\n${d.text}`).join('\n\n');
 	const why = (s: Sentence) =>
-		s.note ? ` (${s.note})` : s.source ? ` (the source says: ${cut(s.source, 0, 400)})` : '';
+		(s.note ? ` (${s.note})` : s.source ? ` (the source says: ${cut(s.source, 0, 400)})` : '') +
+		(s.suggestion && ` (${s.suggestion})`);
 	const wrong = bad.map((s) => `- ${s.text}${why(s)}`).join('\n');
 	return `Answer the question using only the sources. Reply in the language of the question, with the answer only.\n\n<sources>\n${cut(sources, 0, 200000)}\n</sources>\n\nQuestion: ${q}\n\nPrevious answer:\n${a}\n\nThese sentences of the previous answer do not hold. Correct them or leave them out:\n${wrong}`;
 }
@@ -893,6 +932,7 @@ export class EosClient {
 		const found = new Map<string, { title: string; passages: string[] }>();
 		let error = '';
 		let n = 0;
+		let whole = true; // the old text of a document stays until its last piece is in (EOS before that has no `complete`)
 		for (const row of flat(documents)) {
 			try {
 				for (const d of documentsOf([row])) {
@@ -910,9 +950,15 @@ export class EosClient {
 			if (error) break;
 			const eos = this.eos();
 			for (let k = 0; k < passages.length && !error; k += 200) {
-				const piece = { id, title, passages: passages.slice(k, k + 200), append: k > 0 };
+				const piece: Dict = { id, title, passages: passages.slice(k, k + 200), append: k > 0 };
+				if (whole && k + 200 < passages.length) piece.complete = false;
 				const body = { application: this.application, documents: [piece] };
-				const r = await eos.call('PUT', '/v2/knowledge/documents', { body });
+				let r = await eos.call('PUT', '/v2/knowledge/documents', { body });
+				if (r.code === 'unknown_field' && 'complete' in piece) {
+					whole = false;
+					delete piece.complete;
+					r = await eos.call('PUT', '/v2/knowledge/documents', { body });
+				}
 				if (!r.data) error = r.message;
 			}
 			if (error) break;

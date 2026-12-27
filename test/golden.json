@@ -102,6 +102,8 @@
      "source": "",
      "source_title": "",
      "note": "",
+     "suggestion": "",
+     "exception": "",
      "graph": "confirmed",
      "graph_text": "The treatment lasts 10 to 14 days.",
      "graph_title": "Leaflet, whole"
@@ -114,6 +116,8 @@
      "source": "",
      "source_title": "",
      "note": "The closest passages of the full document do not confirm this statement.",
+     "suggestion": "",
+     "exception": "",
      "graph": "not_confirmed",
      "graph_text": "The treatment lasts 10 to 14 days.",
      "graph_title": "Leaflet, whole"
@@ -126,6 +130,8 @@
      "source": "The recommended duration of treatment is 10 to 14 days.",
      "source_title": "Leaflet",
      "note": "",
+     "suggestion": "",
+     "exception": "",
      "graph": "",
      "graph_text": "",
      "graph_title": ""
@@ -142,6 +148,8 @@
    "options_off": [],
    "answer": "The recommended duration of treatment is 10 to 14 days. The treatment lasts 60 days. The recommended duration of treatment is 10 to 14 days.",
    "safe_answer": "",
+   "not_deliverable": [],
+   "unanswered": [],
    "evaluation_id": "ev_1",
    "receipt_id": "rc_1"
   },
@@ -204,6 +212,8 @@
      "source": "",
      "source_title": "",
      "note": "",
+     "suggestion": "",
+     "exception": "",
      "graph": "",
      "graph_text": "",
      "graph_title": ""
@@ -216,6 +226,8 @@
      "source": "",
      "source_title": "",
      "note": "",
+     "suggestion": "",
+     "exception": "",
      "graph": "",
      "graph_text": "",
      "graph_title": ""
@@ -232,6 +244,8 @@
    "options_off": [],
    "answer": "The recommended duration of treatment is 10 to 14 days. The treatment lasts 60 days.",
    "safe_answer": "",
+   "not_deliverable": [],
+   "unanswered": [],
    "evaluation_id": "ev_1",
    "receipt_id": "rc_1"
   },
@@ -247,7 +261,9 @@
     "action": "ACCEPT",
     "flagged": false,
     "status": "OK",
-    "reason": "r"
+    "reason": "r",
+    "deliverable": true,
+    "not_deliverable": []
    },
    "sentences": [
     {
@@ -293,6 +309,8 @@
      "source": "The recommended duration of treatment is 10 to 14 days.",
      "source_title": "Leaflet",
      "note": "",
+     "suggestion": "",
+     "exception": "",
      "graph": "",
      "graph_text": "",
      "graph_title": ""
@@ -309,6 +327,8 @@
    "options_off": [],
    "answer": "The recommended duration of treatment is 10 to 14 days.",
    "safe_answer": "",
+   "not_deliverable": [],
+   "unanswered": [],
    "evaluation_id": "ev_1",
    "receipt_id": "rc_1"
   },
@@ -370,6 +390,8 @@
      "source": "The recommended duration of treatment is 10 to 14 days.",
      "source_title": "Leaflet",
      "note": "",
+     "suggestion": "",
+     "exception": "",
      "graph": "",
      "graph_text": "",
      "graph_title": ""
@@ -386,6 +408,8 @@
    "options_off": [],
    "answer": "The recommended duration of treatment is 10 to 14 days.",
    "safe_answer": "",
+   "not_deliverable": [],
+   "unanswered": [],
    "evaluation_id": "ev_1",
    "receipt_id": "rc_1"
   },
@@ -481,6 +505,8 @@
      "source": "The recommended duration of treatment is 10 to 14 days.",
      "source_title": "Leaflet",
      "note": "",
+     "suggestion": "",
+     "exception": "",
      "graph": "",
      "graph_text": "",
      "graph_title": ""
@@ -493,6 +519,8 @@
      "source": "The recommended duration of treatment is 10 to 14 days.",
      "source_title": "Leaflet",
      "note": "",
+     "suggestion": "",
+     "exception": "",
      "graph": "",
      "graph_text": "",
      "graph_title": ""
@@ -505,6 +533,8 @@
      "source": "",
      "source_title": "",
      "note": "It is about another case.",
+     "suggestion": "",
+     "exception": "",
      "graph": "",
      "graph_text": "",
      "graph_title": ""
@@ -523,6 +553,8 @@
    "options_off": [],
    "answer": "The recommended duration of treatment is 10 to 14 days. The treatment lasts 60 days. It costs 5 euro.",
    "safe_answer": "The recommended duration of treatment is 10 to 14 days.",
+   "not_deliverable": [],
+   "unanswered": [],
    "evaluation_id": "ev_1",
    "receipt_id": "rc_1"
   },
@@ -589,6 +621,8 @@
    "options_off": [],
    "answer": "It costs 5 euro.",
    "safe_answer": "",
+   "not_deliverable": [],
+   "unanswered": [],
    "evaluation_id": "ev_1",
    "receipt_id": "rc_1"
   },
@@ -650,6 +684,8 @@
      "source": "The recommended duration of treatment is 10 to 14 days.",
      "source_title": "Leaflet",
      "note": "",
+     "suggestion": "",
+     "exception": "",
      "graph": "",
      "graph_text": "",
      "graph_title": ""
@@ -666,6 +702,8 @@
    "options_off": [],
    "answer": "The recommended duration of treatment is 10 to 14 days.",
    "safe_answer": "",
+   "not_deliverable": [],
+   "unanswered": [],
    "evaluation_id": "ev_1",
    "receipt_id": "rc_1"
   },
@@ -730,6 +768,8 @@
      "source": "The recommended duration of treatment is 10 to 14 days.",
      "source_title": "Leaflet",
      "note": "",
+     "suggestion": "",
+     "exception": "",
      "graph": "",
      "graph_text": "",
      "graph_title": ""
@@ -746,6 +786,8 @@
    "options_off": [],
    "answer": "The recommended duration of treatment is 10 to 14 days.",
    "safe_answer": "",
+   "not_deliverable": [],
+   "unanswered": [],
    "evaluation_id": "ev_1",
    "receipt_id": "rc_1"
   },
@@ -818,6 +860,8 @@
      "source": "",
      "source_title": "",
      "note": "The sentence speaks of Leaflet. The full document has no Article 99.",
+     "suggestion": "",
+     "exception": "",
      "graph": "",
      "graph_text": "",
      "graph_title": ""
@@ -834,11 +878,496 @@
    "options_off": [],
    "answer": "Under Article 99, the treatment lasts 14 days.",
    "safe_answer": "",
+   "not_deliverable": [],
+   "unanswered": [],
    "evaluation_id": "ev_1",
    "receipt_id": "rc_1"
   },
   "text": "I cannot give a verified answer with the available sources.",
   "report": "**With EOS** · every sentence checked\n\n#### ⛔ Rewrite the answer: part of it does not hold\n\n**0 of 1 sentences confirmed by your documents**\n\n🟠 **Not confirmed** — Under Article 99, the treatment lasts 14 days.  \nThe sentence speaks of Leaflet. The full document has no Article 99.\n\n🟢 **Enough information was found to answer**  \nrisk that something is missing: 0.12 (threshold 0.50)\n\nSigned receipt: `rc_1`"
+ },
+ {
+  "name": "question_part",
+  "reply": {
+   "object": "eos.evaluation",
+   "evaluation_id": "ev_1",
+   "recommendation": {
+    "action": "ACCEPT",
+    "flagged": false,
+    "status": "OK",
+    "reason": "r",
+    "deliverable": false,
+    "not_deliverable": [
+     "question_part_unanswered"
+    ]
+   },
+   "sentences": [
+    {
+     "text": "The recommended duration of treatment is 10 to 14 days.",
+     "status": "verified",
+     "cause": null,
+     "support": 0.99,
+     "evidence": {
+      "document": 0,
+      "start": 0,
+      "end": 55
+     }
+    }
+   ],
+   "sufficiency": {
+    "status": "sufficient",
+    "score": 0.12,
+    "threshold": 0.5
+   },
+   "receipt": {
+    "receipt_id": "rc_1"
+   },
+   "question_parts": {
+    "parts": [
+     {
+      "text": "How long does the treatment last?",
+      "state": "answered"
+     },
+     {
+      "text": "and what does it cost?",
+      "state": "unanswered"
+     }
+    ],
+    "unanswered": 1
+   }
+  },
+  "answer": "The recommended duration of treatment is 10 to 14 days.",
+  "documents": [
+   {
+    "text": "The recommended duration of treatment is 10 to 14 days.",
+    "title": "Leaflet"
+   }
+  ],
+  "view": {
+   "action": "ACCEPT",
+   "verified": true,
+   "deliverable": false,
+   "error": "",
+   "message": "r",
+   "sentences": [
+    {
+     "text": "The recommended duration of treatment is 10 to 14 days.",
+     "status": "verified",
+     "cause": null,
+     "support": 0.99,
+     "source": "The recommended duration of treatment is 10 to 14 days.",
+     "source_title": "Leaflet",
+     "note": "",
+     "suggestion": "",
+     "exception": "",
+     "graph": "",
+     "graph_text": "",
+     "graph_title": ""
+    }
+   ],
+   "missing": [],
+   "searches": [],
+   "sufficiency": {
+    "status": "sufficient",
+    "score": 0.12,
+    "threshold": 0.5
+   },
+   "think_deeper": false,
+   "options_off": [],
+   "answer": "The recommended duration of treatment is 10 to 14 days.",
+   "safe_answer": "",
+   "not_deliverable": [
+    "question_part_unanswered"
+   ],
+   "unanswered": [
+    "and what does it cost?"
+   ],
+   "evaluation_id": "ev_1",
+   "receipt_id": "rc_1"
+  },
+  "text": "⚠️ This answers only a part of the question.\n\nThe recommended duration of treatment is 10 to 14 days.\n\nNot answered:\n- and what does it cost?",
+  "report": "**With EOS** · every sentence checked\n\n#### ⚠️ Use with caution: EOS accepts it with a flag\n\n**1 of 1 sentences confirmed by your documents**\n\n🟢 **Confirmed** — The recommended duration of treatment is 10 to 14 days.  \nFound in: Leaflet\n\n**The answer does not cover the whole question**\n\n- and what does it cost?\n\n🟢 **Enough information was found to answer**  \nrisk that something is missing: 0.12 (threshold 0.50)\n\nSigned receipt: `rc_1`"
+ },
+ {
+  "name": "question_part_flagged",
+  "reply": {
+   "object": "eos.evaluation",
+   "evaluation_id": "ev_1",
+   "recommendation": {
+    "action": "ACCEPT",
+    "flagged": true,
+    "status": "OK",
+    "reason": "r"
+   },
+   "sentences": [
+    {
+     "text": "The recommended duration of treatment is 10 to 14 days.",
+     "status": "verified",
+     "cause": null,
+     "support": 0.99,
+     "evidence": {
+      "document": 0,
+      "start": 0,
+      "end": 55
+     }
+    }
+   ],
+   "sufficiency": {
+    "status": "sufficient",
+    "score": 0.12,
+    "threshold": 0.5
+   },
+   "receipt": {
+    "receipt_id": "rc_1"
+   },
+   "question_parts": {
+    "parts": [
+     {
+      "text": "and what does it cost?",
+      "state": "unanswered"
+     }
+    ],
+    "unanswered": 1
+   },
+   "remediation": {
+    "safe_answer": {
+     "text": "The recommended duration of treatment is 10 to 14 days."
+    }
+   }
+  },
+  "answer": "The recommended duration of treatment is 10 to 14 days.",
+  "documents": [
+   {
+    "text": "The recommended duration of treatment is 10 to 14 days.",
+    "title": "Leaflet"
+   }
+  ],
+  "view": {
+   "action": "ACCEPT",
+   "verified": true,
+   "deliverable": false,
+   "error": "",
+   "message": "r",
+   "sentences": [
+    {
+     "text": "The recommended duration of treatment is 10 to 14 days.",
+     "status": "verified",
+     "cause": null,
+     "support": 0.99,
+     "source": "The recommended duration of treatment is 10 to 14 days.",
+     "source_title": "Leaflet",
+     "note": "",
+     "suggestion": "",
+     "exception": "",
+     "graph": "",
+     "graph_text": "",
+     "graph_title": ""
+    }
+   ],
+   "missing": [],
+   "searches": [],
+   "sufficiency": {
+    "status": "sufficient",
+    "score": 0.12,
+    "threshold": 0.5
+   },
+   "think_deeper": false,
+   "options_off": [],
+   "answer": "The recommended duration of treatment is 10 to 14 days.",
+   "safe_answer": "The recommended duration of treatment is 10 to 14 days.",
+   "not_deliverable": [],
+   "unanswered": [
+    "and what does it cost?"
+   ],
+   "evaluation_id": "ev_1",
+   "receipt_id": "rc_1"
+  },
+  "text": "I report only what the sources support:\n\nThe recommended duration of treatment is 10 to 14 days.\n\nNot answered:\n- and what does it cost?",
+  "report": "**With EOS** · every sentence checked\n\n#### ⚠️ Use with caution: EOS accepts it with a flag\n\n**1 of 1 sentences confirmed by your documents**\n\n🟢 **Confirmed** — The recommended duration of treatment is 10 to 14 days.  \nFound in: Leaflet\n\n**The answer does not cover the whole question**\n\n- and what does it cost?\n\n🟢 **Enough information was found to answer**  \nrisk that something is missing: 0.12 (threshold 0.50)\n\nSigned receipt: `rc_1`"
+ },
+ {
+  "name": "suggestion",
+  "reply": {
+   "object": "eos.evaluation",
+   "evaluation_id": "ev_1",
+   "recommendation": {
+    "action": "REGENERATE",
+    "flagged": true,
+    "status": "OK",
+    "reason": "r"
+   },
+   "sentences": [
+    {
+     "text": "The treatment lasts 60 days.",
+     "status": "blocked",
+     "cause": "contradicts_context",
+     "support": 0.02,
+     "checks": [
+      {
+       "source": {
+        "document": 0,
+        "start": 0,
+        "end": 55
+       }
+      }
+     ],
+     "suggestion": {
+      "value": "10 to 14 days",
+      "message": "The document gives «10 to 14 days» for this, not «60 days». To be checked: it is a suggestion, not a verification."
+     }
+    },
+    {
+     "text": "It costs 5 euro.",
+     "status": "unverified",
+     "cause": "absence_not_proven",
+     "support": 0.9,
+     "text_check": {
+      "message": "No source says that this does not exist."
+     }
+    }
+   ],
+   "sufficiency": {
+    "status": "sufficient",
+    "score": 0.12,
+    "threshold": 0.5
+   },
+   "receipt": {
+    "receipt_id": "rc_1"
+   }
+  },
+  "answer": "The treatment lasts 60 days. It costs 5 euro.",
+  "documents": [
+   {
+    "text": "The recommended duration of treatment is 10 to 14 days.",
+    "title": "Leaflet"
+   }
+  ],
+  "view": {
+   "action": "REGENERATE",
+   "verified": true,
+   "deliverable": false,
+   "error": "",
+   "message": "r",
+   "sentences": [
+    {
+     "text": "The treatment lasts 60 days.",
+     "status": "blocked",
+     "cause": "contradicts_context",
+     "support": 0.02,
+     "source": "The recommended duration of treatment is 10 to 14 days.",
+     "source_title": "Leaflet",
+     "note": "",
+     "suggestion": "The document gives «10 to 14 days» for this, not «60 days». To be checked: it is a suggestion, not a verification.",
+     "exception": "",
+     "graph": "",
+     "graph_text": "",
+     "graph_title": ""
+    },
+    {
+     "text": "It costs 5 euro.",
+     "status": "unverified",
+     "cause": "absence_not_proven",
+     "support": 0.9,
+     "source": "",
+     "source_title": "",
+     "note": "No source says that this does not exist.",
+     "suggestion": "",
+     "exception": "",
+     "graph": "",
+     "graph_text": "",
+     "graph_title": ""
+    }
+   ],
+   "missing": [],
+   "searches": [],
+   "sufficiency": {
+    "status": "sufficient",
+    "score": 0.12,
+    "threshold": 0.5
+   },
+   "think_deeper": false,
+   "options_off": [],
+   "answer": "The treatment lasts 60 days. It costs 5 euro.",
+   "safe_answer": "",
+   "not_deliverable": [],
+   "unanswered": [],
+   "evaluation_id": "ev_1",
+   "receipt_id": "rc_1"
+  },
+  "text": "I cannot give a verified answer with the available sources.",
+  "report": "**With EOS** · every sentence checked\n\n#### ⛔ Rewrite the answer: part of it does not hold\n\n**0 of 2 sentences confirmed by your documents**\n\n🔴 **Wrong** — The treatment lasts 60 days.\n\n> The document says: «The recommended duration of treatment is 10 to 14 days.» — Leaflet\n\n💡 The document gives «10 to 14 days» for this, not «60 days». To be checked: it is a suggestion, not a verification.\n\n🟠 **Not confirmed** — It costs 5 euro.  \nNo source says that this does not exist.\n\n🟢 **Enough information was found to answer**  \nrisk that something is missing: 0.12 (threshold 0.50)\n\nSigned receipt: `rc_1`"
+ },
+ {
+  "name": "exception",
+  "reply": {
+   "object": "eos.evaluation",
+   "evaluation_id": "ev_1",
+   "recommendation": {
+    "action": "ACCEPT",
+    "flagged": false,
+    "status": "OK",
+    "reason": "r"
+   },
+   "sentences": [
+    {
+     "text": "The recommended duration of treatment is 10 to 14 days.",
+     "status": "verified",
+     "cause": null,
+     "support": 0.99,
+     "evidence": {
+      "document": 0,
+      "start": 0,
+      "end": 55
+     },
+     "exception": {
+      "outcome": "left_out",
+      "message": "The source adds: «Not for children.». The answer does not say it."
+     }
+    }
+   ],
+   "sufficiency": {
+    "status": "sufficient",
+    "score": 0.12,
+    "threshold": 0.5
+   },
+   "receipt": {
+    "receipt_id": "rc_1"
+   }
+  },
+  "answer": "The recommended duration of treatment is 10 to 14 days.",
+  "documents": [
+   {
+    "text": "The recommended duration of treatment is 10 to 14 days.",
+    "title": "Leaflet"
+   }
+  ],
+  "view": {
+   "action": "ACCEPT",
+   "verified": true,
+   "deliverable": true,
+   "error": "",
+   "message": "r",
+   "sentences": [
+    {
+     "text": "The recommended duration of treatment is 10 to 14 days.",
+     "status": "verified",
+     "cause": null,
+     "support": 0.99,
+     "source": "The recommended duration of treatment is 10 to 14 days.",
+     "source_title": "Leaflet",
+     "note": "",
+     "suggestion": "",
+     "exception": "The source adds: «Not for children.». The answer does not say it.",
+     "graph": "",
+     "graph_text": "",
+     "graph_title": ""
+    }
+   ],
+   "missing": [],
+   "searches": [],
+   "sufficiency": {
+    "status": "sufficient",
+    "score": 0.12,
+    "threshold": 0.5
+   },
+   "think_deeper": false,
+   "options_off": [],
+   "answer": "The recommended duration of treatment is 10 to 14 days.",
+   "safe_answer": "",
+   "not_deliverable": [],
+   "unanswered": [],
+   "evaluation_id": "ev_1",
+   "receipt_id": "rc_1"
+  },
+  "text": "The recommended duration of treatment is 10 to 14 days.",
+  "report": "**With EOS** · every sentence checked\n\n#### ✅ Answer supported by the sources\n\n**1 of 1 sentences confirmed by your documents**\n\n🟢 **Confirmed** — The recommended duration of treatment is 10 to 14 days.  \nFound in: Leaflet  \n⚠️ The source adds: «Not for children.». The answer does not say it.\n\n🟢 **Enough information was found to answer**  \nrisk that something is missing: 0.12 (threshold 0.50)\n\nSigned receipt: `rc_1`"
+ },
+ {
+  "name": "check_missing",
+  "reply": {
+   "object": "eos.evaluation",
+   "evaluation_id": "ev_1",
+   "recommendation": {
+    "action": "ACCEPT",
+    "flagged": false,
+    "status": "OK",
+    "reason": "r",
+    "deliverable": false,
+    "not_deliverable": [
+     "required_check_unavailable"
+    ]
+   },
+   "sentences": [
+    {
+     "text": "The recommended duration of treatment is 10 to 14 days.",
+     "status": "verified",
+     "cause": null,
+     "support": 0.99,
+     "evidence": {
+      "document": 0,
+      "start": 0,
+      "end": 55
+     }
+    }
+   ],
+   "sufficiency": {
+    "status": "sufficient",
+    "score": 0.12,
+    "threshold": 0.5
+   },
+   "receipt": {
+    "receipt_id": "rc_1"
+   }
+  },
+  "answer": "The recommended duration of treatment is 10 to 14 days.",
+  "documents": [
+   {
+    "text": "The recommended duration of treatment is 10 to 14 days.",
+    "title": "Leaflet"
+   }
+  ],
+  "view": {
+   "action": "ACCEPT",
+   "verified": true,
+   "deliverable": false,
+   "error": "",
+   "message": "r",
+   "sentences": [
+    {
+     "text": "The recommended duration of treatment is 10 to 14 days.",
+     "status": "verified",
+     "cause": null,
+     "support": 0.99,
+     "source": "The recommended duration of treatment is 10 to 14 days.",
+     "source_title": "Leaflet",
+     "note": "",
+     "suggestion": "",
+     "exception": "",
+     "graph": "",
+     "graph_text": "",
+     "graph_title": ""
+    }
+   ],
+   "missing": [],
+   "searches": [],
+   "sufficiency": {
+    "status": "sufficient",
+    "score": 0.12,
+    "threshold": 0.5
+   },
+   "think_deeper": false,
+   "options_off": [],
+   "answer": "The recommended duration of treatment is 10 to 14 days.",
+   "safe_answer": "",
+   "not_deliverable": [
+    "required_check_unavailable"
+   ],
+   "unanswered": [],
+   "evaluation_id": "ev_1",
+   "receipt_id": "rc_1"
+  },
+  "text": "I cannot give a verified answer with the available sources.",
+  "report": "**With EOS** · every sentence checked\n\n#### ⚠️ Use with caution: EOS accepts it with a flag\n\n**1 of 1 sentences confirmed by your documents**\n\n🟢 **Confirmed** — The recommended duration of treatment is 10 to 14 days.  \nFound in: Leaflet\n\nA check that your rules require could not run, so this answer cannot be delivered as verified.\n\n🟢 **Enough information was found to answer**  \nrisk that something is missing: 0.12 (threshold 0.50)\n\nSigned receipt: `rc_1`"
  },
  {
   "name": "quotes",
@@ -902,6 +1431,8 @@
      "source": "The recommended duration of treatment is 10 to 14 days.",
      "source_title": "Leaflet",
      "note": "",
+     "suggestion": "",
+     "exception": "",
      "graph": "",
      "graph_text": "",
      "graph_title": ""
@@ -918,6 +1449,8 @@
    "options_off": [],
    "answer": "The recommended duration of treatment is 10 to 14 days.",
    "safe_answer": "",
+   "not_deliverable": [],
+   "unanswered": [],
    "evaluation_id": "ev_1",
    "receipt_id": "rc_1"
   },
@@ -952,6 +1485,8 @@
    "options_off": [],
    "answer": "The recommended duration of treatment is 10 to 14 days.",
    "safe_answer": "",
+   "not_deliverable": [],
+   "unanswered": [],
    "evaluation_id": "",
    "receipt_id": ""
   },
@@ -986,6 +1521,8 @@
    "options_off": [],
    "answer": "The recommended duration of treatment is 10 to 14 days.",
    "safe_answer": "",
+   "not_deliverable": [],
+   "unanswered": [],
    "evaluation_id": "",
    "receipt_id": ""
   },
