@@ -379,6 +379,7 @@ function cited(s: Dict, docs: EosDocument[]): { source: string; source_title: st
 function noteOf(s: Dict): string {
 	const where: Record<string, string> = {
 		named_source_not_confirmed: 'named_source',
+		named_article_not_confirmed: 'named_source',
 		graph_not_confirmed: 'named_source',
 		question_scope_not_confirmed: 'question_scope',
 		source_order_not_confirmed: 'source_order',
