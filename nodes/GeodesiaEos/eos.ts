@@ -51,6 +51,7 @@ export interface View {
 	action: string;
 	verified: boolean;
 	deliverable: boolean;
+	limited: boolean;
 	error: string;
 	message: string;
 	sentences: Sentence[];
@@ -393,6 +394,7 @@ function noteOf(s: Dict): string {
 		unit_not_in_source: 'text_check',
 		value_of_another_cell: 'table_check',
 		another_version_differs: 'version_check',
+		version_not_confirmed: 'version_check',
 	};
 	const x = s[where[str(s.cause)] ?? ''];
 	if (!isDict(x)) return '';
@@ -409,6 +411,25 @@ function graphOf(s: Dict): Pick<Sentence, 'graph' | 'graph_text' | 'graph_title'
 		: { graph: '', graph_text: '', graph_title: '' };
 }
 
+/**
+ * Can the answer be given as verified? Only the exact values of the contract count: a missing or odd one is a no.
+ * An EOS before 1.14 has no such field: its sentences must all be verified, and the report says so.
+ */
+function mayDeliver(r: Dict, sentences: Dict[]): { deliverable: boolean; limited: boolean } {
+	if (r.action !== 'ACCEPT' || r.flagged !== false || r.status !== 'OK')
+		return { deliverable: false, limited: false };
+	if ('deliverable' in r || 'not_deliverable' in r) {
+		const why = r.not_deliverable ?? [];
+		const listed = !('not_deliverable' in r) || r.not_deliverable !== null;
+		return {
+			deliverable: r.deliverable === true && listed && Array.isArray(why) && why.length === 0,
+			limited: false,
+		};
+	}
+	const ok = sentences.length > 0 && sentences.every((s) => s.status === 'verified');
+	return { deliverable: ok, limited: ok };
+}
+
 /** What EOS said, copied: nothing is judged here. */
 export function viewOf(
 	r: { data: Dict | null; code: string; message: string; off: string[] },
@@ -421,6 +442,7 @@ export function viewOf(
 			action: 'NOT_VERIFIED',
 			verified: false,
 			deliverable: false,
+			limited: false,
 			error: r.code,
 			message: r.message,
 			sentences: [],
@@ -442,7 +464,7 @@ export function viewOf(
 	return {
 		action,
 		verified: true,
-		deliverable: action === 'ACCEPT' && e.flagged === false && e.status === 'OK' && e.deliverable !== false,
+		...mayDeliver(e, lst(d.sentences).filter(isDict)),
 		error: '',
 		message: str(e.reason),
 		sentences: lst(d.sentences)
@@ -549,6 +571,17 @@ const two = (x: number) =>
 const list = (title: string, items: string[]) =>
 	`**${title}**\n\n` + items.map((x) => '- ' + x).join('\n');
 
+const WHY_NOT: Record<string, string> = {
+	required_check_unavailable:
+		'A check that your rules require could not run, so this answer cannot be delivered as verified.',
+	question_not_fully_checked:
+		'The question asks for more things than EOS could check, so this answer cannot be delivered as verified.',
+	table_check_unavailable:
+		'The tables of your documents could not be read for this check, so this answer cannot be delivered as verified.',
+};
+const OLD_EOS =
+	'This version of EOS does not say whether something is missing from the answer. Update EOS for a complete check.';
+
 /** The result for the person, in Markdown: same words, marks and order as the Dify plugin. */
 export function report(v: View): string {
 	if (v.action === 'OFF') return statusLine(v);
@@ -581,10 +614,8 @@ export function report(v: View): string {
 				v.unanswered.map((x) => clean(x, 240)),
 			),
 		);
-	if (v.not_deliverable.includes('required_check_unavailable'))
-		r.push(
-			'A check that your rules require could not run, so this answer cannot be delivered as verified.',
-		);
+	for (const [k, t] of Object.entries(WHY_NOT)) if (v.not_deliverable.includes(k)) r.push(t);
+	if (v.limited) r.push(OLD_EOS);
 	const { status, score, threshold } = v.sufficiency;
 	if (status === 'sufficient' || status === 'insufficient') {
 		const title =
