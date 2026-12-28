@@ -391,6 +391,7 @@ function noteOf(s: Dict): string {
 		condition_count_not_confirmed: 'conditions',
 		absence_not_proven: 'text_check',
 		unit_not_in_source: 'text_check',
+		value_of_another_cell: 'table_check',
 	};
 	const x = s[where[str(s.cause)] ?? ''];
 	if (!isDict(x)) return '';
