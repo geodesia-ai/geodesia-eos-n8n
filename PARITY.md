@@ -20,6 +20,5 @@
 | Report, marks and colours of the outcomes | Same text, identical character by character | Without the buttons and the highlighted draft |
 | Button in the chat to switch EOS on and off | Missing | The n8n chat has no place for buttons. The switch accepts an expression, for example a field sent by your chat page |
 | Panel, graph, memory, lab and dashboard pages | Missing | An n8n node cannot add pages |
-| Messages in Italian | Missing | n8n verifies only nodes in English |
 | Connection to EOS given up after 8 seconds | Only the time limit of 100 seconds | The HTTP helper of n8n has one time limit. An address that refuses the connection is reported at once |
 | — | Tool of the AI Agent | Only in n8n |

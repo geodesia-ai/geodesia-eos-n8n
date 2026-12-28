@@ -344,7 +344,7 @@ test('load documents, memory, receipt, status, prompt', async () => {
 				},
 			},
 		],
-		'/v1/correggi-prompt': (b) => [
+		'/v1/correct-prompt': (b) => [
 			200,
 			{ corrected_prompt: b.prompt_template + ' Not 60 days.', modified: true },
 		],

@@ -1136,7 +1136,7 @@ export class EosClient {
 				...(title !== undefined && { title }),
 				...(label !== undefined && { label }),
 			}));
-			const r = await this.eos().call('POST', '/v1/correggi-prompt', {
+			const r = await this.eos().call('POST', '/v1/correct-prompt', {
 				body: { prompt_template: prompt, context, answer },
 			});
 			({ data, code: error, message } = r);
