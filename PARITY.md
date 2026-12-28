@@ -9,6 +9,7 @@
 | Memory and receipts | Memory and Receipts | Same choices |
 | EOS status | EOS Status | Same |
 | Graph built by itself from Dify Knowledge | Load Documents | n8n has no knowledge base of its own: loading is a step of a workflow |
+| Tables and scans read from the original file | **Original File in Input Field** | One document at a time |
 | Six tools in a list | Two groups, *Answer Check* and *EOS Service* | n8n allows at most five operations without groups |
 | Labels | Same words, with capitals | Rule of the n8n linter. In the list of actions they are as in Dify |
 | EOS – Epistemic Operating System, Think deeper, Online check | Same | |

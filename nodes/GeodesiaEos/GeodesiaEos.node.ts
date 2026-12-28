@@ -259,6 +259,16 @@ export class GeodesiaEos implements INodeType {
 						description: 'Judge as of this date. Empty = today.',
 					},
 					{
+						displayName: 'Original File in Input Field',
+						name: 'originalField',
+						type: 'string',
+						default: '',
+						placeholder: 'e.g. data',
+						displayOptions: { show: { '/operation': ['loadDocuments'] } },
+						description:
+							'Name of the binary field with the PDF, HTML or Markdown file of the document. EOS 1.14+ reads headings, pages and tables from it and does not keep it.',
+					},
+					{
 						displayName: 'Round (0 = First)',
 						name: 'round',
 						type: 'number',
@@ -311,6 +321,7 @@ export class GeodesiaEos implements INodeType {
 			const options = this.getNodeParameter('options', i, {}) as {
 				application?: string;
 				asOf?: string;
+				originalField?: string;
 				round?: number;
 				showReport?: boolean;
 			};
@@ -336,8 +347,17 @@ export class GeodesiaEos implements INodeType {
 						json: await eos.correctPrompt(text('promptTemplate'), documents(), text('answer')),
 						output: 0,
 					};
-				case 'loadDocuments':
-					return { json: await eos.loadDocuments(documents()), output: 0 };
+				case 'loadDocuments': {
+					const field = options.originalField?.trim();
+					const files: Record<string, Buffer> = {};
+					const all = this.getNodeParameter('documentsFrom', i) === 'items';
+					for (const n of field ? (all ? items.keys() : [i]) : []) {
+						const name = items[n].binary?.[field!]?.fileName;
+						if (name && !files[name])
+							files[name] = await this.helpers.getBinaryDataBuffer(n, field!);
+					}
+					return { json: await eos.loadDocuments(documents(), files), output: 0 };
+				}
 				case 'memory': {
 					const what = text('what');
 					const json =

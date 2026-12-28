@@ -704,6 +704,51 @@ export interface CheckOptions {
 	rewrite?: (prompt: string) => Promise<string>;
 }
 
+const ORIGINALS: Record<string, string> = {
+	pdf: 'pdf',
+	html: 'html',
+	htm: 'html',
+	md: 'markdown',
+	markdown: 'markdown',
+};
+const ORIGINAL_BYTES = 11_000_000; // the largest file of one call
+const STOPS = [
+	'eos_unreachable',
+	'invalid_url',
+	'unauthorized',
+	'invalid_api_key',
+	'scope_not_allowed',
+];
+
+const fileName = (x: string) => x.split(/[\\/]/).pop() ?? x;
+
+/** The bytes of a file -> [{kind, content}, ''] as EOS wants it, or [null, why not]. */
+function originalOf(name: string, file: Buffer): [Dict | null, string] {
+	const kind =
+		file.subarray(0, 5).toString('latin1') === '%PDF-'
+			? 'pdf'
+			: ORIGINALS[fileName(name).split('.').pop()!.toLowerCase()];
+	if (!kind) return [null, 'only PDF, HTML and Markdown files are read'];
+	if (file.length > ORIGINAL_BYTES) return [null, 'the file is larger than 11 MB'];
+	if (!file.length) return [null, 'the file is empty'];
+	return [{ kind, content: file.toString(kind === 'pdf' ? 'base64' : 'utf8') }, ''];
+}
+
+/** What EOS read of a file, in words. */
+function saidOfFile(a: Dict): string {
+	const n = (k: string) => (typeof a[k] === 'number' ? (a[k] as number) : lst(a[k]).length);
+	const bad = [
+		['unread_pages', 'pages not read'],
+		['pages_with_unread_tables', 'pages with a table not read'],
+		['unreadable_cells', 'table cells not readable'],
+		['coarse_pages', 'pages scanned below 140 dpi: check their numbers'],
+	]
+		.filter(([k]) => n(k))
+		.map(([k, w]) => `, ${n(k)} ${w}`);
+	const scans = n('scanned_pages') ? `, ${n('scanned_pages')} pages are scans` : '';
+	return 'headings and tables read from the file' + scans + bad.join('') + '.';
+}
+
 /** The functions of every Geodesia EOS plugin. */
 export class EosClient {
 	readonly application: string;
@@ -927,8 +972,12 @@ export class EosClient {
 		return r;
 	}
 
-	/** All the pieces of each document, in reading order, with file name or title -> the EOS knowledge graph. The time limit counts for each document. */
-	async loadDocuments(documents: unknown) {
+	/**
+	 * All the pieces of each document, in reading order, with file name or title -> the EOS knowledge graph. The time limit counts for each document.
+	 * originals: file name, title or id of a document -> its PDF, HTML or Markdown file. EOS 1.14+ reads headings, pages and tables from it and does not keep it.
+	 * A file that cannot be used never stops the loading: without_original says why.
+	 */
+	async loadDocuments(documents: unknown, originals: Record<string, Buffer> = {}) {
 		const found = new Map<string, { title: string; passages: string[] }>();
 		let error = '';
 		let n = 0;
@@ -946,20 +995,62 @@ export class EosClient {
 				break;
 			}
 		}
+		const files = new Map<string, [string, Buffer]>();
+		const structures: Record<string, Dict> = {};
+		const without: Record<string, string> = {};
+		const rows = [...found];
+		for (const [name, file] of Object.entries(originals)) {
+			const same = rows.filter(([id, d]) => name === id || name === d.title);
+			const alike = rows.filter(([id, d]) =>
+				[fileName(id), fileName(d.title)].includes(fileName(name)),
+			);
+			const mine = same.length ? same : alike;
+			if (mine.length === 1) files.set(mine[0][0], [name, file]);
+			else
+				without[name] = mine.length
+					? 'more than one document has this name'
+					: 'no document has this name';
+		}
 		for (const [id, { title, passages }] of found) {
 			if (error) break;
 			const eos = this.eos();
-			for (let k = 0; k < passages.length && !error; k += 200) {
-				const piece: Dict = { id, title, passages: passages.slice(k, k + 200), append: k > 0 };
-				if (whole && k + 200 < passages.length) piece.complete = false;
-				const body = { application: this.application, documents: [piece] };
-				let r = await eos.call('PUT', '/v2/knowledge/documents', { body });
+			const put = (piece: Dict) =>
+				eos.call('PUT', '/v2/knowledge/documents', {
+					body: { application: this.application, documents: [piece] },
+				});
+			let original: Dict | null = null;
+			if (files.has(id)) {
+				const [file, why] = originalOf(...files.get(id)!);
+				original = file;
+				if (why) without[id] = why;
+			}
+			let k = 0;
+			while (k < passages.length && !error) {
+				const step = original ? 2000 : 200;
+				const piece: Dict = { id, title, passages: passages.slice(k, k + step), append: k > 0 };
+				if (whole && k + step < passages.length) piece.complete = false;
+				if (original) piece.original = original;
+				let r = await put(piece);
+				if (!r.data && original && !STOPS.includes(r.code)) {
+					// again, the pieces alone
+					without[id] =
+						r.code === 'unknown_field' && r.field.endsWith('original')
+							? 'EOS before 1.14 does not read files'
+							: r.message;
+					original = null;
+					continue;
+				}
 				if (r.code === 'unknown_field' && 'complete' in piece) {
 					whole = false;
 					delete piece.complete;
-					r = await eos.call('PUT', '/v2/knowledge/documents', { body });
+					r = await put(piece);
 				}
 				if (!r.data) error = r.message;
+				else if (original) {
+					structures[id] = dic(dic(r.data.structures)[id]);
+					original = null;
+				}
+				k += step;
 			}
 			if (error) break;
 			n += 1;
@@ -967,12 +1058,20 @@ export class EosClient {
 		return {
 			text:
 				`${n} of ${found.size} documents in the graph "${this.application}".` +
-				(error && ` Stopped: ${error}`),
+				(error && ` Stopped: ${error}`) +
+				Object.entries(structures)
+					.map(([id, a]) => `\n- ${id}: ${saidOfFile(a)}`)
+					.join('') +
+				Object.entries(without)
+					.map(([id, why]) => `\n- ${id}: file not used, ${why}.`)
+					.join(''),
 			documents: n,
 			found: found.size,
 			complete: found.size > 0 && !error,
 			error,
 			application: this.application,
+			structures,
+			without_original: without,
 		};
 	}
 

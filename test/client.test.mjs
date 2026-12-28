@@ -415,3 +415,37 @@ test('load documents: a passage too long stops with a clear error; the time limi
 		Date.now = now;
 	}
 });
+
+test('load documents: the original file goes with the pieces, and one that EOS does not read never stops them', async () => {
+	const D = Array.from({ length: 450 }, (_, i) => ({ text: 'p' + i, source: 'docs/a.pdf' }));
+	const pdf = Buffer.from('%PDF-1.7 x');
+	const sent = () =>
+		calls.map(({ body }) => body.documents[0]).map((d) => ['original' in d, d.passages.length, d.append]);
+	answers['/v2/knowledge/documents'] = () => [
+		200,
+		{ structures: { 'docs/a.pdf': { scanned_pages: [1], unreadable_cells: 2 } } },
+	];
+	let r = await client().loadDocuments(D, { 'a.pdf': pdf });
+	assert.deepEqual(sent(), [[true, 450, false]]);
+	assert.deepEqual(calls[0].body.documents[0].original, {
+		kind: 'pdf',
+		content: pdf.toString('base64'),
+	});
+	assert.match(r.text, /1 pages are scans, 2 table cells not readable/);
+	calls.length = 0;
+	answers['/v2/knowledge/documents'] = (x) =>
+		'original' in x.documents[0]
+			? [400, { error: { code: 'unknown_field', param: 'documents[0].original', message: 'no' } }]
+			: [200, {}];
+	r = await client().loadDocuments(D, { 'a.pdf': pdf });
+	assert.equal(r.complete, true);
+	assert.deepEqual(sent(), [
+		[true, 450, false],
+		[false, 200, false],
+		[false, 200, true],
+		[false, 50, true],
+	]);
+	assert.match(r.text, /file not used, EOS before 1.14/);
+	r = await client().loadDocuments(D, { 'b.pdf': pdf });
+	assert.match(r.text, /b.pdf: file not used, no document has this name/);
+});

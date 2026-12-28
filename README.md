@@ -126,6 +126,18 @@ The node contacts only the EOS address in the credential: question, passages wit
 
 n8n itself asks npm about the community nodes shown in its editor, by package name.
 
+## Tables and scans: the original file
+
+In a passage of plain text a table loses its rows and columns. With the original file EOS reads headings, pages and tables cell by cell, and reads scanned pages with text recognition (OCR) on its own machine. EOS does not keep the file.
+
+In *Load Documents* open the options and write in **Original File in Input Field** the name of the binary field that holds the file, for example `data`. The result says what EOS read of it, or why it was not used.
+
+- It needs EOS 1.14 or later. With an older EOS, or a file it cannot use, the text is loaded alone, as before.
+- **PDF, HTML and Markdown**, up to 11 MB and 2,000 passages for each document. Word and Excel files are not read: export them to PDF.
+- What EOS cannot read with certainty is marked as not readable and never used to confirm a sentence.
+- **Scans can still be misread.** On 44 scanned pages of public documents, the wrong numbers taken as certain were 0 in about 2,150 at 200 dpi, 3 in about 2,120 at 150 dpi and 11 in about 1,810 at 110 dpi. Between 5% and 19% of the numbers were not read. Below 140 dpi EOS says that the scan is coarse. In a scanned table without lines, rows can be misaligned.
+- A scanned page takes 3 to 15 seconds, depending on the machine. After 4 minutes the remaining pages are left unread, and EOS says how many.
+
 ## Limits
 
 - EOS can be wrong. Keep a person in charge of decisions that matter.
