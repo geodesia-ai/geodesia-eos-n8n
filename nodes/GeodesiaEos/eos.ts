@@ -392,6 +392,7 @@ function noteOf(s: Dict): string {
 		absence_not_proven: 'text_check',
 		unit_not_in_source: 'text_check',
 		value_of_another_cell: 'table_check',
+		another_version_differs: 'version_check',
 	};
 	const x = s[where[str(s.cause)] ?? ''];
 	if (!isDict(x)) return '';
@@ -485,9 +486,16 @@ export function delivery(v: View): string {
 	const rest = v.unanswered.length
 		? '\n\nNot answered:' + v.unanswered.map((x) => '\n- ' + x).join('')
 		: '';
-	// every sentence holds, but the question asked more
-	if (v.action === 'ACCEPT' && v.unanswered.length && v.not_deliverable.join() === 'question_part_unanswered')
-		return `⚠️ This answers only a part of the question.\n\n${v.answer}${rest}`;
+	// every sentence holds, but something is left out
+	const soft = ['question_part_unanswered', 'exception_left_out'];
+	if (v.action === 'ACCEPT' && v.not_deliverable.length && v.not_deliverable.every((x) => soft.includes(x))) {
+		const left = v.sentences.map((s) => s.exception).filter(Boolean);
+		const what = v.unanswered.length
+			? 'This answers only a part of the question.'
+			: 'This answer leaves out an exception.';
+		const list = left.length ? '\n\nLeft out:' + left.map((x) => '\n- ' + x).join('') : '';
+		return `⚠️ ${what}\n\n${v.answer}${list}${rest}`;
+	}
 	if (v.safe_answer.trim())
 		return 'I report only what the sources support:\n\n' + v.safe_answer + rest;
 	const missing = v.missing.slice(0, 5).map((x) => '\n- ' + x);
