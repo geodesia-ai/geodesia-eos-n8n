@@ -395,6 +395,7 @@ function noteOf(s: Dict): string {
 		value_of_another_cell: 'table_check',
 		another_version_differs: 'version_check',
 		version_not_confirmed: 'version_check',
+		another_value_fits_better: 'value_check',
 	};
 	const x = s[where[str(s.cause)] ?? ''];
 	if (!isDict(x)) return '';
@@ -494,7 +495,7 @@ export function viewOf(
 		unanswered: lst(dic(d.question_parts).parts)
 			.map(dic)
 			.filter((x) => x.state === 'unanswered')
-			.map((x) => str(x.text)),
+			.map((x) => str(x.message) || str(x.text)),
 		evaluation_id: str(d.evaluation_id),
 		receipt_id: str(dic(d.receipt).receipt_id),
 	};
