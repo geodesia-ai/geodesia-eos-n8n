@@ -33,7 +33,19 @@ This node checks AI answers against your documents, sentence by sentence.
 
 The judgement is made by EOS (Epistemic Operating System), a separate service. This node connects n8n to it; it does not contain EOS or any model. Your own model writes the answers.
 
-![The example workflow](screenshots/workflow.png)
+## How it looks
+
+The example workflow.
+
+![The example workflow.](screenshots/workflow.png)
+
+The node Verify the Answer: accepted answers, answers to try again and answers to review leave from three outputs.
+
+![The node Verify the Answer: accepted answers, answers to try again and answers to review leave from three outputs.](screenshots/verify_the_answer.png)
+
+The checked answer in the chat of n8n.
+
+![The checked answer in the chat of n8n.](screenshots/public_chat.png)
 
 ## Requirements
 
@@ -42,21 +54,13 @@ The judgement is made by EOS (Epistemic Operating System), a separate service. T
 
 ## Install
 
-The package is not on npm: build the file, then install it in your n8n.
+1. Install it and restart. `n8n` is the name of your container:
 
-1. Build it (Node.js 22 or newer):
-
-       npm install && npm run build && npm pack
-
-2. Copy the file into the n8n container, install it and restart. `n8n` is the name of your container:
-
-       docker cp n8n-nodes-geodesia-eos-0.1.0.tgz n8n:/tmp/
-       docker exec n8n sh -c 'mkdir -p ~/.n8n/nodes && cd ~/.n8n/nodes && npm install --omit=peer --ignore-scripts /tmp/n8n-nodes-geodesia-eos-0.1.0.tgz'
-       docker restart n8n
+       docker exec n8n sh -c 'mkdir -p ~/.n8n/nodes && cd ~/.n8n/nodes && npm install --omit=peer --ignore-scripts https://github.com/geodesia-ai/geodesia-eos-n8n/releases/download/v0.1.0/n8n-nodes-geodesia-eos-0.1.0.tgz' && docker restart n8n
 
    The node stays in the n8n data volume. Without Docker, run the same `npm install` in `~/.n8n/nodes` of the user that runs n8n.
 
-3. In n8n create the credential **Geodesia EOS API**. n8n tests address and key when you save.
+2. In n8n create the credential **Geodesia EOS API**. n8n tests address and key when you save.
 
 | Field | What to enter |
 |---|---|
@@ -67,7 +71,7 @@ The package is not on npm: build the file, then install it in your n8n.
 
 If n8n runs in a container, `127.0.0.1` is the container itself: use the name of the EOS container on a shared Docker network, or the address of the machine. If your administrator set `N8N_SSRF_PROTECTION_ENABLED`, private addresses are blocked until the EOS address is allowed.
 
-**n8n Cloud** accepts only community nodes verified by n8n. This one is not verified, and it was not tried there. Verification asks for the MIT licence, a public GitHub repository and publication on npm; EOS would also have to be reachable from the internet.
+**n8n Cloud** accepts only community nodes verified by n8n. For this one use a self-hosted n8n.
 
 ## Example
 
@@ -81,8 +85,6 @@ Chat → Search the documents → Check the context → Write the answer → Ver
                                                                       ↑              ↓ Try Again
                                                                       └── Rewrite the answer (once)
 ```
-
-![The answer in the chat](screenshots/public_chat.png)
 
 ## Operations
 
@@ -105,12 +107,12 @@ Chat → Search the documents → Check the context → Write the answer → Ver
 | **Try Again** | `REGENERATE`, `RETRIEVE` | Rewrite with `rewrite_prompt`, or search again with `searches` |
 | **To Review** | Everything else: accepted with a flag, `VERIFY`, `REVIEW`, `ABSTAIN`, `NOT_VERIFIED`, `OFF` | Show `output`, or call a person |
 
-Main fields: `output` (text for the chat, with the report), `text` (without the report), `report`, `deliverable`, `sentences`, `missing`, `searches`, `safe_answer`, `rewrite_prompt`, `evaluation_id`, `receipt_id`. **Treat an answer as verified only when `deliverable` is true.** `verified` means that EOS gave a judgement, not that the answer is right.
+Main fields: `output` (text for the chat, with the report), `text` (without the report), `report`, `deliverable`, `sentences`, `missing`, `searches`, `safe_answer`, `rewrite_prompt`, `evaluation_id`, `receipt_id`. **Treat an answer as verified only when `deliverable` is true.** `verified` says that EOS gave a judgement: the outcome is in `action`.
 
 ### Options
 
 - **EOS – Epistemic Operating System**: off = EOS is not called and nothing is checked. The answer leaves from *To Review*, with "nobody checked this answer".
-- **Think Deeper**: the same model also reads again the article or section that a sentence names. Slower and stricter: it can also stop true sentences.
+- **Think Deeper**: the same model also reads again the article or section that a sentence names. Slower and stricter.
 - **Online Check**: a second look on the web, only if your EOS has it switched on. It never changes the check on your documents.
 - **Evaluate as of**, **Show the Report**, **EOS Application Name**, **Round** are under *Options*. A date that is not valid gives `NOT_VERIFIED`.
 
@@ -125,7 +127,7 @@ Two ways. Connect a chat model to **Rewrite Model**: the node rewrites once by i
 
 ## True, but for another case
 
-With EOS on, every accepted sentence is read once more together with the question. A sentence that the document does say, but about another product, patient, rule or condition, is shown as not verified, and the report says what it holds for when EOS can tell. This reading needs EOS 1.8 or newer. It can also stop a few true sentences: in our own small test, labelled by an AI, EOS accepted 83 true sentences out of 89 without it and 78 with it, while the sentences about another case that got through went from 15 to 5 out of 34.
+With EOS on, every accepted sentence is read once more together with the question. A sentence that the document does say, but about another product, patient, rule or condition, is shown as not verified, and the report says what it holds for when EOS can tell. This reading needs EOS 1.8 or newer.
 
 ## What EOS says beside the outcome
 
@@ -161,19 +163,16 @@ In *Load Documents* open the options and write in **Original File in Input Field
 - It needs EOS 1.14 or later. With an older EOS, or a file it cannot use, the text is loaded alone, as before.
 - **PDF, HTML and Markdown**, up to 11 MB and 2,000 passages for each document. Word and Excel files are not read: export them to PDF.
 - What EOS cannot read with certainty is marked as not readable and never used to confirm a sentence.
-- **Scans can still be misread.** On 44 scanned pages of public documents, the wrong numbers taken as certain were 0 in about 2,150 at 200 dpi, 3 in about 2,120 at 150 dpi and 11 in about 1,810 at 110 dpi. Between 5% and 19% of the numbers were not read. Below 140 dpi EOS says that the scan is coarse. In a scanned table without lines, rows can be misaligned.
+- For scanned pages use 200 dpi or more. Below 140 dpi EOS says that the scan is coarse.
 - A scanned page takes 3 to 15 seconds, depending on the machine. After 4 minutes the remaining pages are left unread, and EOS says how many.
 
-## Limits
+## Good to know
 
-- EOS can be wrong. Keep a person in charge of decisions that matter.
 - If EOS does not answer within 100 seconds, the result is `NOT_VERIFIED`, never "verified", and the workflow goes on: use the outputs, not the errors of n8n.
-- Load your documents with *Load Documents*, whole. EOS reads accepted sentences again on the whole document; EOS 1.11.0 can stop a true sentence when its document was never loaded (corrected in 1.11.1).
+- Load your documents with *Load Documents*, whole. EOS reads accepted sentences again on the whole document. Use EOS 1.11.1 or later.
 - At most 64 passages for each check.
 - A search that finds nothing stops an n8n workflow. Turn on *Always Output Data* in the settings of the search node, as in the example.
 - The answer appears after the check, not word by word.
-
-Differences from the Dify plugin: [PARITY.md](PARITY.md). What was tested: [TESTS.md](TESTS.md).
 
 ## Licence
 
