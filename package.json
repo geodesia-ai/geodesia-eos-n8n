@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-geodesia-eos",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"private": true,
 	"description": "Checks AI answers against your documents, sentence by sentence, with a Geodesia EOS service",
 	"license": "Apache-2.0",

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { after, beforeEach, test } from 'node:test';
-import { delivery, documentsOf, EosClient, report, viewOf } from '../dist/nodes/GeodesiaEos/eos.js';
+import { delivery, documentsOf, EosClient, newerRelease, RELEASE, report, viewOf } from '../dist/nodes/GeodesiaEos/eos.js';
 
 const golden = JSON.parse(readFileSync(new URL('./golden.json', import.meta.url), 'utf8'));
 const KEY = 'secret-key-123';
@@ -448,4 +448,21 @@ test('load documents: the original file goes with the pieces, and one that EOS d
 	assert.match(r.text, /file not used, EOS before 1.14/);
 	r = await client().loadDocuments(D, { 'b.pdf': pdf });
 	assert.match(r.text, /b.pdf: file not used, no document has this name/);
+});
+
+test('the status says if there is a newer release', async () => {
+	const tag = 'https://github.com/geodesia-ai/geodesia-eos-n8n/releases/tag/v';
+	assert.equal(RELEASE, JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version);
+	for (const [at, have, is] of [
+		[tag + '0.10.0', '0.9.9', '0.10.0'],
+		[tag + '0.1.9', '0.2.0', ''],
+		[tag + '1.0.0', '1.0.0', ''],
+		['https://github.com/login', '0.0.1', ''],
+		['', '0.0.1', ''],
+	])
+		assert.equal(newerRelease(at, have), is);
+	const s = await client().status(async () => tag + '99.0.0');
+	assert.equal(s.update, '99.0.0');
+	assert.match(s.text, /Version 99\.0\.0 of this node is available/);
+	assert.equal((await client().status(() => Promise.reject(new Error('offline')))).update, '');
 });

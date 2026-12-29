@@ -7,7 +7,7 @@ import type {
 	INodeTypeDescription,
 } from 'n8n-workflow';
 import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
-import { EosClient, type CheckOptions, type Dict, type Send } from './eos';
+import { EosClient, RELEASES, type CheckOptions, type Dict, type Send } from './eos';
 
 /** Verify the Answer has three outputs; every other operation has one. */
 const ACCEPTED = 0;
@@ -315,6 +315,19 @@ export class GeodesiaEos implements INodeType {
 			return { status: reply.statusCode, body: reply.body };
 		};
 
+		// The public page of the releases, without the EOS key
+		const latest = async () => {
+			const reply = await this.helpers.httpRequest({
+				method: 'HEAD',
+				url: RELEASES,
+				timeout: 3000,
+				returnFullResponse: true,
+				ignoreHttpStatusErrors: true,
+				disableFollowRedirect: true,
+			});
+			return String(reply.headers.location ?? '');
+		};
+
 		const run = async (i: number): Promise<{ json: Dict; output: number }> => {
 			const text = (name: string) => String(this.getNodeParameter(name, i, '') ?? '');
 			const flag = (name: string) => this.getNodeParameter(name, i, false) === true;
@@ -365,7 +378,7 @@ export class GeodesiaEos implements INodeType {
 					return { json, output: 0 };
 				}
 				case 'status':
-					return { json: await eos.status(), output: 0 };
+					return { json: await eos.status(latest), output: 0 };
 			}
 
 			const o: CheckOptions = {

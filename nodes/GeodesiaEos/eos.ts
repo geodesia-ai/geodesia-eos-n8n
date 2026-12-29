@@ -193,6 +193,18 @@ export function documentsOf(x: unknown): EosDocument[] {
 	return out;
 }
 
+/** Of this package: the same as in package.json. */
+export const RELEASE = '0.1.2';
+export const RELEASES = 'https://github.com/geodesia-ai/geodesia-eos-n8n/releases/latest';
+
+/** The number of the release at this address, if it is newer than this one. */
+export function newerRelease(address: string, have = RELEASE): string {
+	const v = /\/releases\/tag\/v(\d+\.\d+\.\d+)$/.exec(address)?.[1] ?? '';
+	const [a, b] = [v, have].map((x) => x.split('.').map(Number));
+	const i = a.findIndex((x, k) => x !== b[k]);
+	return v && i >= 0 && a[i] > b[i] ? v : '';
+}
+
 function appName(x: unknown, fallback: string): string {
 	const a = str(x).trim().toLowerCase();
 	return /^[a-z0-9._-]{1,64}$/.test(a) ? a : fallback;
@@ -1177,7 +1189,8 @@ export class EosClient {
 		};
 	}
 
-	async status() {
+	/** `latest` gives the address of the latest release: only here, with nothing about the user in it. Offline it says nothing. */
+	async status(latest: () => Promise<string> = async () => '') {
 		const eos = this.eos();
 		const p = await eos.call('GET', '/ready', { limit: 10 });
 		const c = p.data ? await eos.call('GET', '/v2/capabilities', { limit: 20 }) : p;
@@ -1185,13 +1198,17 @@ export class EosClient {
 			.filter(([, m]) => isDict(m) && m.present && m.default !== 'off')
 			.map(([k]) => k)
 			.sort();
+		const update = newerRelease(await latest().catch(() => ''));
 		return {
-			text: p.data
-				? 'EOS is ready. Modules: ' + modules.join(', ')
-				: 'EOS is not available: ' + p.message,
+			text:
+				(p.data
+					? 'EOS is ready. Modules: ' + modules.join(', ')
+					: 'EOS is not available: ' + p.message) +
+				(update ? `\n\nVersion ${update} of this node is available: ${RELEASES}` : ''),
 			ready: p.data !== null,
 			modules,
 			error: p.code,
+			update,
 		};
 	}
 

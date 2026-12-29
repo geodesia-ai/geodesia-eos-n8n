@@ -56,7 +56,7 @@ The checked answer in the chat of n8n.
 
 1. Install it and restart. `n8n` is the name of your container:
 
-       docker exec n8n sh -c 'mkdir -p ~/.n8n/nodes && cd ~/.n8n/nodes && npm install --omit=peer --ignore-scripts https://github.com/geodesia-ai/geodesia-eos-n8n/releases/download/v0.1.1/n8n-nodes-geodesia-eos-0.1.1.tgz' && docker restart n8n
+       docker exec n8n sh -c 'mkdir -p ~/.n8n/nodes && cd ~/.n8n/nodes && npm install --omit=peer --ignore-scripts https://github.com/geodesia-ai/geodesia-eos-n8n/releases/download/v0.1.2/n8n-nodes-geodesia-eos-0.1.2.tgz' && docker restart n8n
 
    The node stays in the n8n data volume. Without Docker, run the same `npm install` in `~/.n8n/nodes` of the user that runs n8n.
 
@@ -150,7 +150,7 @@ With *Check the Context*, EOS takes out of the passages found those that are **r
 
 ## What leaves your network
 
-The node contacts only the EOS address in the credential: question, passages with titles and dates, answer. EOS stores a signed receipt and updates its memory. With *Online Check* on, EOS sends sentences and references to the web, never your documents. When EOS is off, nothing is sent.
+The node sends its data only to the EOS address in the credential: question, passages with titles and dates, answer. EOS stores a signed receipt and updates its memory. With *Online Check* on, EOS sends sentences and references to the web, never your documents. When EOS is off, nothing is sent. *EOS Status* also asks the public GitHub page of the releases if there is a newer version: nothing about you is in the request.
 
 n8n itself asks npm about the community nodes shown in its editor, by package name.
 
