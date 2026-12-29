@@ -64,6 +64,7 @@ export interface View {
 	safe_answer: string;
 	not_deliverable: string[];
 	unanswered: string[];
+	not_in_sources: string[];
 	evaluation_id: string;
 	receipt_id: string;
 	rewritten?: string[];
@@ -455,6 +456,7 @@ export function viewOf(
 			safe_answer: '',
 			not_deliverable: [],
 			unanswered: [],
+			not_in_sources: [],
 			evaluation_id: '',
 			receipt_id: '',
 		};
@@ -495,23 +497,33 @@ export function viewOf(
 			.map(dic)
 			.filter((x) => x.state === 'unanswered')
 			.map((x) => str(x.message) || str(x.text)),
+		not_in_sources: lst(dic(d.question_parts).parts)
+			.map(dic)
+			.filter((x) => x.state === 'not_in_sources')
+			.map((x) => str(x.message) || `The sources do not answer this part: «${str(x.text)}».`),
 		evaluation_id: str(d.evaluation_id),
 		receipt_id: str(dic(d.receipt).receipt_id),
 	};
 }
 
-/** The text for the person: the whole answer only when EOS accepts it without reserve. */
+/** The text for the person: the whole answer only when EOS accepts it without reserve. What the sources do not say is always written, even beside an accepted answer. */
 export function delivery(v: View): string {
-	if (v.deliverable) return v.answer;
-	if (v.limited) return `⚠️ ${OLD_EOS}\n\n${v.answer}`;
+	const gap = v.not_in_sources.map((x) => '\n\nℹ️ ' + x).join('');
+	if (v.deliverable) return v.answer + gap;
+	if (v.limited) return `⚠️ ${OLD_EOS}\n\n${v.answer}${gap}`;
 	if (v.action === 'NOT_VERIFIED')
 		return '⚠️ This answer was not verified: EOS gave no judgement.\n\n' + v.answer;
-	const rest = v.unanswered.length
-		? '\n\nNot answered:' + v.unanswered.map((x) => '\n- ' + x).join('')
-		: '';
+	const rest =
+		(v.unanswered.length
+			? '\n\nNot answered:' + v.unanswered.map((x) => '\n- ' + x).join('')
+			: '') + gap;
 	// every sentence holds, but something is left out
 	const soft = ['question_part_unanswered', 'exception_left_out'];
-	if (v.action === 'ACCEPT' && v.not_deliverable.length && v.not_deliverable.every((x) => soft.includes(x))) {
+	if (
+		v.action === 'ACCEPT' &&
+		v.not_deliverable.length &&
+		v.not_deliverable.every((x) => soft.includes(x))
+	) {
 		const left = v.sentences.map((s) => s.exception).filter(Boolean);
 		const what = v.unanswered.length
 			? 'This answers only a part of the question.'
@@ -522,7 +534,7 @@ export function delivery(v: View): string {
 	if (v.safe_answer.trim())
 		return 'I report only what the sources support:\n\n' + v.safe_answer + rest;
 	const missing = v.missing.slice(0, 5).map((x) => '\n- ' + x);
-	return 'I cannot give a verified answer with the available sources.' + missing.join('');
+	return 'I cannot give a verified answer with the available sources.' + missing.join('') + gap;
 }
 
 function statusLine(v: View): string {
@@ -615,14 +627,24 @@ export function report(v: View): string {
 				v.unanswered.map((x) => clean(x, 240)),
 			),
 		);
+	const gaps = v.not_in_sources;
+	if (gaps.length)
+		r.push(
+			list(
+				'Not in your documents',
+				gaps.map((x) => clean(x, 400)),
+			),
+		);
 	for (const [k, t] of Object.entries(WHY_NOT)) if (v.not_deliverable.includes(k)) r.push(t);
 	if (v.limited) r.push(OLD_EOS);
 	const { status, score, threshold } = v.sufficiency;
 	if (status === 'sufficient' || status === 'insufficient') {
 		const title =
-			status === 'sufficient'
-				? '🟢 **Enough information was found to answer**'
-				: '🔴 **Not enough information was found to answer**';
+			status === 'sufficient' && gaps.length
+				? '🟠 **Enough information was found only for a part of the question**'
+				: status === 'sufficient'
+					? '🟢 **Enough information was found to answer**'
+					: '🔴 **Not enough information was found to answer**';
 		const limit = isNumber(threshold) ? ` (threshold ${two(threshold)})` : '';
 		const risk = isNumber(score) ? `  \nrisk that something is missing: ${two(score)}${limit}` : '';
 		r.push(title + risk);
@@ -897,7 +919,9 @@ export class EosClient {
 		r.removed = docs.flatMap(({ title, text }, i) =>
 			why.has(i) ? [{ title: title ?? '', text, reason: why.get(i) ?? '' }] : [],
 		);
-		r.context_cleaned = ['read', 'read_in_part', 'restored', 'not_requested'].includes(str(c.topic_check));
+		r.context_cleaned = ['read', 'read_in_part', 'restored', 'not_requested'].includes(
+			str(c.topic_check),
+		);
 		const first = docs.length - r.added_from_graph;
 		r.added_from_graph = docs.filter((_, i) => i >= first && !why.has(i)).length;
 		return docs.filter((_, i) => !why.has(i));
