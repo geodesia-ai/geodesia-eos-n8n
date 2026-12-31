@@ -322,6 +322,30 @@ test('check the context: what EOS takes out does not reach the model', async () 
 			: [200, { properties: { clean: {} } }];
 	r = await client().checkContext(Q, [parking, ...DOC]);
 	assert.deepEqual([r.documents.length, r.instructions_checked], [2, true]);
+	const asked = []; // EOS before 1.15.5 does not know engine_readings: the same outcome, asked again without it
+	answers['/v2/before-answer'] = (b) => {
+		asked.push(b.options);
+		return 'engine_readings' in b.options
+			? [400, { error: { code: 'unknown_option', message: 'no' } }]
+			: [200, { properties: { clean: {} }, clean_context: cut }];
+	};
+	r = await client().checkContext(Q, [parking, ...DOC]);
+	assert.deepEqual([asked.map((o) => o.engine_readings), r.removed.length], [[false, undefined], 1]);
+});
+
+test('an answer is judged in one reading: the searches come from the check of the context', async () => {
+	const asked = [];
+	const { reply } = golden.find((x) => x.name === 'regenerate');
+	answers['/v2/evaluate'] = (b) => {
+		asked.push([!!b.answer, b.modules?.queries]);
+		return [200, reply];
+	};
+	await client().checkAnswer(Q, T, DOC);
+	await client().checkContext(Q, DOC);
+	assert.deepEqual(asked, [
+		[true, 'off'],
+		[false, undefined],
+	]);
 });
 
 test('load documents, memory, receipt, status, prompt', async () => {

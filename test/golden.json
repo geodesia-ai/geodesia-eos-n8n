@@ -2954,6 +2954,190 @@
   "report": "**With EOS** · every sentence checked\n\n#### ⛔ Rewrite the answer: part of it does not hold\n\n**0 of 1 sentences confirmed by your documents**\n\n🟠 **Not confirmed** — The treatment lasts 60 days.  \nThe sources support «10 to 14 days» here better than «60 days».\n\n🟢 **Enough information was found to answer**  \nrisk that something is missing: 0.12 (threshold 0.50)\n\nSigned receipt: `rc_1`"
  },
  {
+  "name": "row_of_another_value",
+  "reply": {
+   "object": "eos.evaluation",
+   "evaluation_id": "ev_1",
+   "recommendation": {
+    "action": "REGENERATE",
+    "flagged": true,
+    "status": "OK",
+    "reason": "r"
+   },
+   "sentences": [
+    {
+     "text": "The treatment lasts 60 days.",
+     "status": "unverified",
+     "cause": "row_of_another_value",
+     "support": 0.02,
+     "checks": [
+      {
+       "source": {
+        "document": 0,
+        "start": 0,
+        "end": 55
+       }
+      }
+     ],
+     "limit_check": {
+      "outcome": "not_confirmed",
+      "value": "LVEF 44%",
+      "message": "For LVEF 44% the table gives another row: «LVEF 40% to 45%: continue»."
+     }
+    }
+   ],
+   "sufficiency": {
+    "status": "sufficient",
+    "score": 0.12,
+    "threshold": 0.5
+   },
+   "receipt": {
+    "receipt_id": "rc_1"
+   }
+  },
+  "answer": "The treatment lasts 60 days.",
+  "documents": [
+   {
+    "text": "The recommended duration of treatment is 10 to 14 days.",
+    "title": "Leaflet"
+   }
+  ],
+  "view": {
+   "action": "REGENERATE",
+   "verified": true,
+   "deliverable": false,
+   "limited": false,
+   "error": "",
+   "message": "r",
+   "sentences": [
+    {
+     "text": "The treatment lasts 60 days.",
+     "status": "unverified",
+     "cause": "row_of_another_value",
+     "support": 0.02,
+     "source": "",
+     "source_title": "",
+     "note": "For LVEF 44% the table gives another row: «LVEF 40% to 45%: continue».",
+     "suggestion": "",
+     "exception": "",
+     "graph": "",
+     "graph_text": "",
+     "graph_title": ""
+    }
+   ],
+   "missing": [],
+   "searches": [],
+   "sufficiency": {
+    "status": "sufficient",
+    "score": 0.12,
+    "threshold": 0.5
+   },
+   "think_deeper": false,
+   "options_off": [],
+   "answer": "The treatment lasts 60 days.",
+   "safe_answer": "",
+   "not_deliverable": [],
+   "unanswered": [],
+   "not_in_sources": [],
+   "evaluation_id": "ev_1",
+   "receipt_id": "rc_1"
+  },
+  "text": "I cannot give a verified answer with the available sources.",
+  "report": "**With EOS** · every sentence checked\n\n#### ⛔ Rewrite the answer: part of it does not hold\n\n**0 of 1 sentences confirmed by your documents**\n\n🟠 **Not confirmed** — The treatment lasts 60 days.  \nFor LVEF 44% the table gives another row: «LVEF 40% to 45%: continue».\n\n🟢 **Enough information was found to answer**  \nrisk that something is missing: 0.12 (threshold 0.50)\n\nSigned receipt: `rc_1`"
+ },
+ {
+  "name": "row_not_unique",
+  "reply": {
+   "object": "eos.evaluation",
+   "evaluation_id": "ev_1",
+   "recommendation": {
+    "action": "REGENERATE",
+    "flagged": true,
+    "status": "OK",
+    "reason": "r"
+   },
+   "sentences": [
+    {
+     "text": "The treatment lasts 60 days.",
+     "status": "unverified",
+     "cause": "row_not_unique",
+     "support": 0.02,
+     "checks": [
+      {
+       "source": {
+        "document": 0,
+        "start": 0,
+        "end": 55
+       }
+      }
+     ],
+     "limit_check": {
+      "outcome": "not_confirmed",
+      "value": "LVEF 44%",
+      "message": "The sources give more than one rule for LVEF 44%. No single row could be established."
+     }
+    }
+   ],
+   "sufficiency": {
+    "status": "sufficient",
+    "score": 0.12,
+    "threshold": 0.5
+   },
+   "receipt": {
+    "receipt_id": "rc_1"
+   }
+  },
+  "answer": "The treatment lasts 60 days.",
+  "documents": [
+   {
+    "text": "The recommended duration of treatment is 10 to 14 days.",
+    "title": "Leaflet"
+   }
+  ],
+  "view": {
+   "action": "REGENERATE",
+   "verified": true,
+   "deliverable": false,
+   "limited": false,
+   "error": "",
+   "message": "r",
+   "sentences": [
+    {
+     "text": "The treatment lasts 60 days.",
+     "status": "unverified",
+     "cause": "row_not_unique",
+     "support": 0.02,
+     "source": "",
+     "source_title": "",
+     "note": "The sources give more than one rule for LVEF 44%. No single row could be established.",
+     "suggestion": "",
+     "exception": "",
+     "graph": "",
+     "graph_text": "",
+     "graph_title": ""
+    }
+   ],
+   "missing": [],
+   "searches": [],
+   "sufficiency": {
+    "status": "sufficient",
+    "score": 0.12,
+    "threshold": 0.5
+   },
+   "think_deeper": false,
+   "options_off": [],
+   "answer": "The treatment lasts 60 days.",
+   "safe_answer": "",
+   "not_deliverable": [],
+   "unanswered": [],
+   "not_in_sources": [],
+   "evaluation_id": "ev_1",
+   "receipt_id": "rc_1"
+  },
+  "text": "I cannot give a verified answer with the available sources.",
+  "report": "**With EOS** · every sentence checked\n\n#### ⛔ Rewrite the answer: part of it does not hold\n\n**0 of 1 sentences confirmed by your documents**\n\n🟠 **Not confirmed** — The treatment lasts 60 days.  \nThe sources give more than one rule for LVEF 44%. No single row could be established.\n\n🟢 **Enough information was found to answer**  \nrisk that something is missing: 0.12 (threshold 0.50)\n\nSigned receipt: `rc_1`"
+ },
+ {
   "name": "question_part_whole",
   "reply": {
    "object": "eos.evaluation",

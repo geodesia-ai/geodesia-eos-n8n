@@ -194,7 +194,7 @@ export function documentsOf(x: unknown): EosDocument[] {
 }
 
 /** Of this package: the same as in package.json. */
-export const RELEASE = '0.1.2';
+export const RELEASE = '0.1.3';
 export const RELEASES = 'https://github.com/geodesia-ai/geodesia-eos-n8n/releases/latest';
 
 /** The number of the release at this address, if it is newer than this one. */
@@ -406,6 +406,8 @@ function noteOf(s: Dict): string {
 		absence_not_proven: 'text_check',
 		unit_not_in_source: 'text_check',
 		value_of_another_cell: 'table_check',
+		row_of_another_value: 'limit_check',
+		row_not_unique: 'limit_check',
 		another_version_differs: 'version_check',
 		version_not_confirmed: 'version_check',
 		another_value_fits_better: 'value_check',
@@ -855,6 +857,8 @@ export class EosClient {
 			receipt: { return: true, store: true },
 			...(answer.trim() && {
 				answer,
+				// When the passages are not enough EOS also writes new searches, which take longer than the judgement: checkContext gives them, before the answer
+				modules: { queries: 'off' },
 				// question_scope: every accepted sentence is read again together with the question
 				reading: {
 					named_source: 'graph',
@@ -1017,7 +1021,9 @@ export class EosClient {
 					body: { question: q, passages, options: { ...options, ...extra } },
 					limit: 30,
 				});
-			let b = await ask({ clean_context: true, completion_queries: false });
+			const clean = { clean_context: true, completion_queries: false };
+			let b = await ask({ ...clean, engine_readings: false });
+			if (b.code === 'unknown_option') b = await ask(clean); // EOS before 1.15.5: slower, same outcome
 			if (b.code === 'unknown_option') b = await ask({}); // EOS before 1.12: nothing is taken out
 			if (isDict(b.data?.properties)) {
 				r.instructions_checked = true;
